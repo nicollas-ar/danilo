@@ -26,9 +26,63 @@ body.mobile #overlay .card{padding:20px;max-height:90dvh;overflow:auto}
 #rotateGate[hidden]{display:none}#rotateGate .rotate-card{max-width:330px}#rotateGate h2{font-size:27px;margin:14px 0 8px;letter-spacing:-.03em}#rotateGate p{font-size:14px;color:#bed5e3}#rotateGate svg{width:110px;height:110px;color:#a6e5d0}
 @media(pointer:coarse) and (orientation:portrait){#rotateGate[hidden]{display:grid}}
 body.mobile.portrait #rotateGate{display:grid}body.mobile.portrait .controls{display:none}
+
+/* Original battle-game inspired HUD: independent transparent modules. */
+#hud,body.mobile #hud{inset:0;width:auto;padding:0;border:0;border-radius:0;background:none;pointer-events:none;color:#fff;font-variant-numeric:tabular-nums;z-index:2;font-size:12px}
+#hud section{position:absolute;pointer-events:none}
+#hud small,body.mobile #hud small{font-size:10px;letter-spacing:.08em;color:#e4edf3;text-shadow:0 1px 3px #000;font-weight:800}
+#hud .number,body.mobile #hud .number{font-size:20px;font-weight:900;line-height:1.15;color:white;text-shadow:0 2px 4px #000}
+#mapPanel{top:max(12px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));width:118px;text-align:center}
+.mapFrame{position:relative;aspect-ratio:1;border-radius:9px;overflow:hidden;border:2px solid #d8e4eb99;background:#17232bdd;box-shadow:0 2px 8px #0006}
+#minimap{width:100%;height:100%;display:block}
+.mapNorth{position:absolute;top:2px;left:50%;transform:translateX(-50%);font-weight:900;color:white;font-size:11px;text-shadow:0 1px 3px #000}
+#hud #zone,body.mobile #hud #zone{display:block!important;font-size:10px!important;line-height:1.2;color:white;text-shadow:0 1px 4px black;margin-top:5px!important}
+#compass{top:max(8px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);text-align:center;width:34vw;max-width:300px;text-shadow:0 2px 4px #000}
+#heading{font-size:15px;font-weight:900;letter-spacing:.08em}
+.compassTicks{color:#f6f6f6;letter-spacing:.2em;font-size:12px;white-space:nowrap}
+#hud #msg,body.mobile #hud #msg{display:block!important;font-size:11px!important;color:#f8e2a7;text-shadow:0 1px 4px black;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#scorePanel{right:max(54px,calc(env(safe-area-inset-right) + 48px));top:max(10px,env(safe-area-inset-top));width:210px;text-align:right}
+.scoreRow{display:flex;justify-content:flex-end;gap:10px;padding:5px 9px;background:#111a22b8;border-top:2px solid #ffcf67;transform:skewX(-5deg)}
+.scoreRow>div{transform:skewX(5deg);text-align:center;flex:1}
+.energyPanel{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:5px 0 0 auto;padding:5px 10px;width:146px;background:#121c27c4;border:1px solid #d6e5ed55;border-right:3px solid #ffcd64}
+.energyPanel svg{width:44px;height:30px;flex-shrink:0}
+#hud #energy,body.mobile #hud #energy{font-size:24px!important;font-weight:900;color:#fff;line-height:1}
+#hud #combat,body.mobile #hud #combat{font-size:10px!important;color:#e1e9ef;text-shadow:0 1px 3px #000;min-height:14px}
+#statusPanel{bottom:max(13px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:clamp(155px,30vw,310px);padding:7px 9px;background:linear-gradient(90deg,transparent,#101920ba 15%,#101920ba 85%,transparent)}
+.statusline{display:flex;align-items:center;gap:7px;height:18px}
+.statusline small{width:49px;flex:none;text-align:right}
+#hud .track,body.mobile #hud .track{flex:1;height:7px;margin:0;background:#0e1724c9;border:1px solid #c8d3dd88;border-radius:2px;transform:skewX(-12deg)}
+#hud #stamina{background:linear-gradient(90deg,#c49636,#ffe28c)}
+#hud #monsterhp{background:linear-gradient(90deg,#4d9fbb,#a8e7ff)}
+#pause,body.mobile #pause{top:max(10px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));width:36px;height:36px;padding:7px;border-radius:50%;background:#101d26b8;border:1px solid #d9e5ee99;color:#fff;z-index:4}
+#pause svg{width:100%;height:100%}
+#center{border:0;background:none;width:24px;height:24px;z-index:2}
+#center:before,#center:after{content:'';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:#fff;border-radius:1px;box-shadow:0 0 2px #000}
+#center:before{width:19px;height:1.5px}#center:after{width:1.5px;height:19px}
+body.mobile #mobilehint{display:none}
+body.mobile .controls{z-index:3;bottom:max(19px,env(safe-area-inset-bottom));left:max(24px,env(safe-area-inset-left));right:max(18px,env(safe-area-inset-right))}
+body.mobile #stick{width:clamp(100px,29vh,135px);height:clamp(100px,29vh,135px);background:#0c152b44;border:2px solid #e3eef799;box-shadow:inset 0 0 0 8px #f7fbff10}
+body.mobile #stick:before{content:'＋';font-size:45px;color:#edf7ff55}
+body.mobile #knob{width:43%;height:43%;background:#d8e5ef66;border:2px solid #eaf5ffb3;box-shadow:0 3px 8px #0005}
+body.mobile .actionstack{position:relative;width:158px;height:148px;display:block}
+body.mobile .actionstack button{position:absolute;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:2px;border:1.5px solid #e8f5ffc4;border-radius:50%;background:#18242d80;color:white;box-shadow:0 2px 5px #0005;text-shadow:0 1px 3px #000;font-size:9px}
+body.mobile .actionstack button svg{width:23px;height:23px}
+body.mobile .actionstack button span{font-size:8px;line-height:1}
+body.mobile .actionstack #fire{right:0;top:25px;width:76px;height:76px;border:2px solid #ffdd91;background:#172631a6}
+body.mobile .actionstack #fire svg{width:33px;height:33px}
+body.mobile .actionstack #reload{right:74px;top:0;width:52px;height:52px}
+body.mobile .actionstack #run{right:88px;bottom:0;width:56px;height:56px;border-radius:50%}
+body.mobile .actionstack button:active{background:#d7b16dba;color:white}
+@media(max-height:450px){body.mobile #mapPanel{width:88px;top:max(7px,env(safe-area-inset-top));left:max(8px,env(safe-area-inset-left))}body.mobile #scorePanel{width:176px;top:max(7px,env(safe-area-inset-top));right:max(46px,calc(env(safe-area-inset-right) + 42px))}body.mobile #hud small{font-size:8px}body.mobile #hud .number{font-size:17px}body.mobile .scoreRow{gap:4px;padding:4px 5px}body.mobile .energyPanel{width:119px;padding:3px 6px}body.mobile .energyPanel svg{width:34px;height:24px}body.mobile #hud #energy{font-size:19px!important}body.mobile #statusPanel{bottom:max(5px,env(safe-area-inset-bottom));width:clamp(132px,27vw,230px);padding:2px 5px}body.mobile .statusline{height:15px}body.mobile #compass{width:25vw}body.mobile #heading{font-size:12px}body.mobile #hud #msg{font-size:9px!important}body.mobile .actionstack{transform:scale(.87);transform-origin:bottom right}}
+@media(max-height:320px){body.mobile #mapPanel{width:69px}body.mobile .actionstack{transform:scale(.75)}body.mobile #stick{width:85px;height:85px}body.mobile #compass{top:4px}body.mobile #hud #msg{display:none!important}}
 </style><script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script></head><body>
-<div id="hud"><div class="stats"><div><small>TEMPO</small><div id="time" class="number">0s</div></div><div><small>RECORDE</small><div id="best" class="number">0</div></div></div><small>FÔLEGO</small><div class="track"><i id="stamina"></i></div><div id="msg">Danilo está chegando!</div><div style="margin-top:9px"><small>ENERGIA DO LANÇADOR</small><div id="energy" style="font-weight:800;font-size:19px;color:#a4e8ff">6 / 6</div><small>RESISTÊNCIA DO DANILO</small><div class="track"><i id="monsterhp" style="background:#f1bf84"></i></div><div id="combat" style="font-size:12px;color:#bce8f6">Lançador pronto</div><div style="margin-top:7px"><small>DERROTADOS</small><div id="score" class="number">0</div></div></div><div id="zone" style="margin-top:7px;color:#a9e8bd;font-size:12px">Sala inicial • encontre a porta</div></div><div id="center"></div><div id="flash"></div><div id="near"></div><button id="pause">Pausar</button>
-<div class="controls"><div id="stick" role="group" aria-label="Joystick de movimentação"><div id="knob"></div></div><div class="actionstack"><button id="fire" data-key="Space">ENERGIA</button><button id="reload" data-key="KeyR">RECARGA</button><button id="run" data-key="ShiftLeft">CORRER</button></div></div>
+<div id="hud">
+<section id="mapPanel"><div class="mapFrame"><canvas id="minimap" width="180" height="180" aria-label="Minimapa do labirinto"></canvas><span class="mapNorth">N</span></div><div id="zone">Sala inicial</div></section>
+<section id="compass"><div id="heading">N · 000°</div><div class="compassTicks">┊ ┊ ┊ ◆ ┊ ┊ ┊</div><div id="msg">Danilo está chegando!</div></section>
+<section id="scorePanel"><div class="scoreRow"><div><small>TEMPO</small><div id="time" class="number">0:00</div></div><div><small>DERROTADOS</small><div id="score" class="number">0</div></div><div><small>RECORDE</small><div id="best" class="number">0</div></div></div><div class="energyPanel"><svg viewBox="0 0 56 36" aria-hidden="true"><path d="M9 11 19 7 39 7 47 15 42 25 20 29 9 23Z" fill="#a7c3d2" stroke="#edf8ff" stroke-width="1.5"/><circle cx="31" cy="18" r="8" fill="#155272" stroke="#9be9ff" stroke-width="3"/><path d="M7 14H2M7 22H2M49 16H54M49 21H54" stroke="#adf3ff" stroke-width="3"/></svg><div><div id="energy">6 / 6</div><small>ENERGIA</small></div></div><div id="combat">Lançador pronto</div></section>
+<section id="statusPanel"><div class="statusline"><small>FÔLEGO</small><div class="track"><i id="stamina"></i></div></div><div class="statusline"><small>DANILO</small><div class="track"><i id="monsterhp"></i></div></div></section>
+</div><div id="center"></div><div id="flash"></div><div id="near"></div><button id="pause" aria-label="Pausar" title="Pausar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5v14M15 5v14" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button>
+<div class="controls"><div id="stick" role="group" aria-label="Joystick de movimentação"><div id="knob"></div></div><div class="actionstack"><button id="fire" data-key="Space" aria-label="Lançar energia"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 2v6m0 16v6M2 16h6m16 0h6" stroke="currentColor" stroke-width="2"/><circle cx="16" cy="16" r="3" fill="currentColor"/></svg><span>ENERGIA</span></button><button id="reload" data-key="KeyR" aria-label="Recarregar"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M25 12a10 10 0 1 0 0 10M25 5v7h-7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>RECARGA</span></button><button id="run" data-key="ShiftLeft" aria-label="Correr"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="m6 20 8-9 6 6 6-2m-12-4 4-4m-5 9 7 4-3 9M13 19l-5 7H3" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="21" cy="5" r="3" fill="currentColor"/></svg><span>CORRER</span></button></div></div>
 <div id="rotateGate" hidden role="alert" aria-label="Gire o celular para jogar"><div class="rotate-card"><svg viewBox="0 0 100 100" fill="none" aria-hidden="true"><rect x="17" y="9" width="36" height="61" rx="7" stroke="currentColor" stroke-width="3" opacity=".45"/><rect x="25" y="49" width="63" height="36" rx="7" stroke="currentColor" stroke-width="3"/><path d="M62 17c14 2 22 12 22 24m-8-7 8 8 8-8" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M32 61v12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><h2>Gire o celular</h2><p>O jogo só funciona com o celular deitado, no modo horizontal. Gire a tela para jogar ou continuar a partida.</p></div></div><div id="mobilehint">Arraste a tela para olhar</div><div id="overlay"><div class="card"><small>DANILO 3D • SOBREVIVÊNCIA INFINITA</small><h1 id="title">Fuja do Danilo!</h1><p id="desc">Não existe saída nem limite de tempo. Explore o labirinto, desative Danilo com o lançador de energia e supere seu recorde. A partida termina se ele alcançar você.</p><p>PC: WASD e mouse, Shift para correr, clique ou Espaço para lançar energia e R para recarregar. Celular deitado: joystick para andar, arraste o cenário para olhar e segure ENERGIA para lançar.</p><button id="start">Começar</button></div></div>
 <script type="module">
 import * as T from 'three';
@@ -188,7 +242,17 @@ const portrait=matchMedia('(orientation: portrait)');
 function syncOrientation(){const blocked=mobile&&portrait.matches;document.body.classList.toggle('portrait',blocked);$('rotateGate').hidden=!blocked;if(blocked){if(playing)pause();clearJoy();touch=null;keys={}}}
 const clock=new T.Clock(),forward=new T.Vector3(),right=new T.Vector3(),move=new T.Vector3(),delta=new T.Vector3();
 function reset(){time=0;stamina=100;energy=6;hp=4;charge=cooldown=flash=down=defeated=0;$('score').textContent='0';danilo.model.visible=true;clearOrbs();$('energy').textContent='6 / 6';$('monsterhp').style.width='100%';$('combat').textContent='Lançador pronto';$('flash').style.opacity='0';camera.position.set(0,1.65,7);camera.rotation.set(0,0,0);yaw=pitch=0;danilo.model.position.set(0,0,-7);danilo.model.rotation.y=0;legs.forEach(l=>l.rotation.x=0);ended=false;hud(14)}
-function hud(distance){$('zone').textContent=camera.position.z<TOP?'Labirinto • sobrevivência infinita':'Sala inicial • entre pela porta';$('time').textContent=Math.floor(time/60)+':'+String(Math.floor(time%60)).padStart(2,'0');$('stamina').style.width=stamina+'%';$('msg').textContent=down>0?'Danilo vai reaparecer!':distance<2.5?'Danilo está pertinho!':distance<5?'Danilo está perto!':'Continue fugindo!';$('near').style.opacity=String(down>0?0:T.MathUtils.clamp((3.3-distance)/2.3,0,1))}
+const mini=$('minimap'),mapCtx=mini.getContext('2d');let lastMap=-1;const mapSize=180,mapScale=8;
+function drawMap(){if(!mapCtx)return;const p=camera.position,ctx=mapCtx;
+ctx.clearRect(0,0,mapSize,mapSize);ctx.fillStyle='#15212b';ctx.fillRect(0,0,mapSize,mapSize);
+ctx.save();ctx.translate(90,90);ctx.scale(mapScale,mapScale);ctx.translate(-p.x,-p.z);
+ctx.fillStyle='#526773';ctx.fillRect(-11,-11,22,22);
+const c0=Math.max(0,Math.floor((p.x-HALF*0+HALF-13)/CELL)),c1=Math.min(N-1,Math.floor((p.x+HALF+13)/CELL)),r0=Math.max(0,Math.floor((TOP-p.z-13)/CELL)),r1=Math.min(N-1,Math.floor((TOP-p.z+13)/CELL));
+for(let r=r0;r<=r1;r++)for(let c=c0;c<=c1;c++){const v=center(r*N+c);ctx.fillStyle=maze[r][c]?'#26333f':'#687a82';ctx.fillRect(v.x-CELL/2,v.z-CELL/2,CELL+.015,CELL+.015)}
+ctx.strokeStyle='#d7e4eb88';ctx.lineWidth=.15;ctx.beginPath();ctx.moveTo(-11,-11);ctx.lineTo(-1.15,-11);ctx.moveTo(1.15,-11);ctx.lineTo(11,-11);ctx.lineTo(11,11);ctx.lineTo(-11,11);ctx.lineTo(-11,-11);ctx.stroke();
+ctx.restore();ctx.save();ctx.translate(90,90);ctx.rotate(-yaw);ctx.fillStyle='#fff0b0';ctx.strokeStyle='#111923';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,-10);ctx.lineTo(7,8);ctx.lineTo(0,4);ctx.lineTo(-7,8);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();
+const deg=(Math.round(-yaw*180/Math.PI)%360+360)%360;const label=['N','NE','L','SE','S','SO','O','NO'][Math.round(deg/45)%8];$('heading').textContent=label+' · '+String(deg).padStart(3,'0')+'°';}
+function hud(distance){if(time<lastMap||time-lastMap>=.12||time===0){drawMap();lastMap=time;}$('zone').textContent=camera.position.z<TOP?'LABIRINTO':'SALA INICIAL';$('time').textContent=Math.floor(time/60)+':'+String(Math.floor(time%60)).padStart(2,'0');$('stamina').style.width=stamina+'%';$('msg').textContent=down>0?'Danilo vai reaparecer!':distance<2.5?'Danilo está pertinho!':distance<5?'Danilo está perto!':'Continue fugindo!';$('near').style.opacity=String(down>0?0:T.MathUtils.clamp((3.3-distance)/2.3,0,1))}
 function start(){if(mobile&&portrait.matches){syncOrientation();return}if(!started||ended)reset();playing=true;started=true;keys={};clearJoy();touch=null;$('overlay').hidden=true;if(!mobile&&renderer.domElement.requestPointerLock){try{const p=renderer.domElement.requestPointerLock();p?.catch?.(()=>{})}catch{}}}
 function finish(){playing=false;ended=true;keys={};clearJoy();touch=null;if(document.pointerLockElement)document.exitPointerLock();best=Math.max(best,defeated);try{localStorage.setItem('danilo-endless-best-v1',String(best))}catch{}$('best').textContent=best;$('title').textContent='Fim da partida!';$('desc').textContent='Danilo alcançou você! Você derrotou '+defeated+' monstros e sobreviveu por '+Math.floor(time/60)+'m '+Math.floor(time%60)+'s. Recorde: '+best+'.';$('start').textContent='Jogar novamente';$('overlay').hidden=false}
 function pause(){if(!playing)return;playing=false;keys={};clearJoy();touch=null;if(document.pointerLockElement)document.exitPointerLock();$('title').textContent='Pausado';$('desc').textContent='O cronômetro está parado.';$('start').textContent='Continuar';$('overlay').hidden=false}
