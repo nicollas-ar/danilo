@@ -1,30 +1,28 @@
-<!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Danilo | Avatar 3D</title>
-<style>
-*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:#101720;color:#f5f5ef;overflow:hidden}#stage{position:fixed;inset:0}canvas{display:block;touch-action:none}header{position:absolute;top:clamp(18px,4vw,44px);left:clamp(18px,5vw,56px);pointer-events:none}small{color:#8ebebd;letter-spacing:.19em;font-weight:700}h1{font-size:clamp(38px,7vw,84px);letter-spacing:-.07em;line-height:.95;margin:8px 0 10px}p{margin:0;color:#b1bdc8;font-size:13px}.panel{position:absolute;bottom:max(18px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(94%,600px);background:#17212ce8;border:1px solid #344453;border-radius:20px;padding:13px;backdrop-filter:blur(16px);display:grid;gap:10px}.buttons{display:flex;flex-wrap:wrap;gap:7px;justify-content:center}button{border:1px solid #435561;background:#23313d;color:white;border-radius:10px;padding:10px 13px;font:600 13px system-ui;cursor:pointer}button:hover,button.active{background:#a7d6cf;color:#11262a;border-color:#a7d6cf}button:focus-visible{outline:3px solid #fff}.hint{text-align:center;font-size:11px;color:#bdc8d1}#status{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;width:85%;pointer-events:none}#status:empty{display:none}@media(max-width:520px){header p{max-width:190px}.panel{padding:9px}button{padding:8px 11px}}
-</style>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
-</head>
-<body>
-<div id="stage"></div><a href="./jogo.html" style="position:fixed;z-index:5;right:16px;top:16px;padding:12px 16px;background:#a7d6cf;color:#11262a;text-decoration:none;border-radius:12px;font-weight:700">Jogar Arena 3D</a><header><small>ESTÚDIO DIGITAL / 01</small><h1>Danilo<span style="color:#a7d6cf">.</span></h1><p>Retrato tridimensional estilizado</p></header>
-<div id="status" role="status">Carregando modelo 3D…</div>
-<section class="panel" aria-label="Controles do personagem"><div class="buttons"><button id="full" class="active">Corpo inteiro</button><button id="face">Rosto</button><button id="spin">Girar</button><button id="outfit">Trocar roupa</button><button id="wave">Acenar</button><button id="reset">Resetar</button></div><div class="hint">Arraste para orbitar · Role ou faça pinça para aproximar</div></section>
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Pega-pega do Danilo 3D</title><style>
+*{box-sizing:border-box}body{margin:0;overflow:hidden;background:#152735;color:#f4f8fc;font:15px system-ui,sans-serif}canvas{display:block;touch-action:none}#hud{position:fixed;top:16px;left:16px;width:min(290px,70vw);background:#142435e8;border:1px solid #547083;border-radius:15px;padding:14px;pointer-events:none}.stats{display:flex;justify-content:space-between;align-items:center;gap:12px}small{color:#abc3d2;font-size:11px;letter-spacing:.1em;font-weight:bold}.number{font-size:26px;font-weight:800;font-variant-numeric:tabular-nums}.track{height:7px;background:#394e5f;border-radius:6px;overflow:hidden;margin:7px 0}.track i{height:100%;display:block;width:100%;background:#90e5b1}#msg{font-size:12px;color:#bce8f6}#pause{position:fixed;right:16px;top:16px}button,a{font:700 14px system-ui;border:0;border-radius:10px;padding:12px 17px;color:#10242b;background:#b5ead8;cursor:pointer;text-decoration:none}button:focus-visible,a:focus-visible{outline:3px solid white}#overlay{position:fixed;inset:0;display:grid;place-items:center;background:#101d2de8;padding:18px;z-index:8}#overlay[hidden]{display:none}.card{max-width:450px;text-align:center;background:#1c3345;border:1px solid #607d8d;border-radius:24px;padding:30px;box-shadow:0 20px 80px #0006}h1{font-size:clamp(31px,7vw,54px);letter-spacing:-.06em;line-height:1;margin:12px 0}p{line-height:1.5;color:#c2d6e1}a{display:inline-block;background:transparent;color:#c2d6e1}.controls{position:fixed;inset:auto 16px max(16px,env(safe-area-inset-bottom));display:none;justify-content:space-between;align-items:end;pointer-events:none}.dpad{display:grid;grid-template-columns:repeat(3,52px);grid-template-rows:repeat(2,52px);gap:4px}.controls button{pointer-events:auto;touch-action:none;padding:0;background:#234c61dd;color:white;border:1px solid #8bb2c2}#run{width:80px;height:80px;border-radius:50%}#center{position:fixed;top:50%;left:50%;width:5px;height:5px;background:#fff8;border-radius:50%;pointer-events:none}#near{position:fixed;inset:0;box-shadow:inset 0 0 85px #ecab5966;pointer-events:none;opacity:0;transition:opacity .15s} @media(pointer:coarse){.controls{display:flex}} 
+</style><script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script></head><body>
+<div id="hud"><div class="stats"><div><small>TEMPO</small><div id="time" class="number">60</div></div><div><small>RECORDE</small><div id="best" class="number">0s</div></div></div><small>FÔLEGO</small><div class="track"><i id="stamina"></i></div><div id="msg">Danilo está chegando!</div></div><div id="center"></div><div id="near"></div><button id="pause">Pausar</button>
+<div class="controls"><div class="dpad"><span></span><button data-key="KeyW">▲</button><span></span><button data-key="KeyA">◀</button><button data-key="KeyS">▼</button><button data-key="KeyD">▶</button></div><button id="run" data-key="ShiftLeft">CORRER</button></div>
+<div id="overlay"><div class="card"><small>DESAFIO DE PEGA-PEGA • 3D · V2</small><h1 id="title">Fuja do Danilo!</h1><p id="desc">Você tem 60 segundos para escapar do Danilo dentro da sala. Se ele encostar em você, é a vez dele de ganhar. Sem armas, só corrida!</p><p>PC: WASD e mouse. Shift para correr. Celular: setas e arraste a tela para olhar.</p><button id="start">Começar</button><a href="./avatar.html">Ver o avatar</a></div></div>
 <script type="module">
 import * as T from 'three';
-import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
-const status=document.querySelector('#status');
+const $=id=>document.getElementById(id);
 try{
-const scene=new T.Scene();scene.background=new T.Color(0x101720);scene.fog=new T.Fog(0x101720,12,29);
-const camera=new T.PerspectiveCamera(35,innerWidth/innerHeight,.1,60);
-const renderer=new T.WebGLRenderer({antialias:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio,1.8));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;document.querySelector('#stage').append(renderer.domElement);
-const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.dampingFactor=.075;controls.minDistance=1.0;controls.maxDistance=13;controls.maxPolarAngle=Math.PI*.53;controls.minPolarAngle=.15;controls.autoRotateSpeed=1.4;controls.enablePan=false;
-scene.add(new T.HemisphereLight(0xdce9ff,0x6d5043,2.1));
-function light(c,i,x,y,z){let l=new T.DirectionalLight(c,i);l.position.set(x,y,z);scene.add(l);return l}
-const key=light(0xffe5cf,3.0,4,7,5);key.castShadow=true;key.shadow.mapSize.set(1024,1024);Object.assign(key.shadow.camera,{left:-4,right:4,top:5,bottom:-3,near:.1,far:20});key.shadow.normalBias=.025;key.target.position.y=1.6;scene.add(key.target);
-light(0x9bbcff,1.9,-4,3,3);light(0x82ded7,3,-2,5,-5);
+const scene=new T.Scene();scene.background=new T.Color(0x344859);scene.fog=new T.Fog(0x344859,24,48);
+const camera=new T.PerspectiveCamera(73,innerWidth/innerHeight,.04,80);camera.rotation.order='YXZ';
+const renderer=new T.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.outputColorSpace=T.SRGBColorSpace;document.body.prepend(renderer.domElement);
+scene.add(new T.HemisphereLight(0xe8f4ff,0x80715f,2.1));const sun=new T.DirectionalLight(0xffeed8,2.2);sun.position.set(4,8,3);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);Object.assign(sun.shadow.camera,{left:-13,right:13,top:13,bottom:-13,near:.1,far:30});scene.add(sun);
+const mat=(c,r=.8)=>new T.MeshStandardMaterial({color:c,roughness:r});
+const floorMat=mat(0x8b9ca2),wallMat=mat(0xced8df),trimMat=mat(0x344f61),doorMat=mat(0x54778c);
+function box(m,x,y,z,w,h,d){const o=new T.Mesh(new T.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;scene.add(o);return o}
+box(floorMat,0,-.14,0,22,.25,22);box(wallMat,0,4.1,0,22,.2,22);
+for(const s of [-1,1]){box(wallMat,s*11,2,0,.25,4,22);box(wallMat,0,2,s*11,22,4,.25);box(trimMat,s*10.82,.16,0,.08,.30,22);box(trimMat,0,.16,s*10.82,22,.3,.08)}
+const grid=new T.GridHelper(22,22,0xaeb9be,0xaeb9be);grid.position.y=.005;scene.add(grid);
+for(let i=-8;i<=8;i+=4){for(const s of [-1,1]){box(trimMat,s*10.78,2,i,.13,3.9,.10);box(trimMat,i,2,s*10.78,.10,3.9,.13)}}
+box(doorMat,0,1.24,-10.81,2.3,2.48,.12);box(trimMat,0,2.54,-10.72,2.6,.15,.13);
+for(const x of [-6,0,6])for(const z of [-6,0,6]){const m=new T.MeshBasicMaterial({color:0xf6f9ff});box(m,x,3.95,z,2.7,.055,.5)}
+// Reuse original avatar geometry in a separate scope.
+function makeDanilo(){
 const mat=(c,r=.75,m=0)=>new T.MeshStandardMaterial({color:c,roughness:r,metalness:m});
 const skin=mat(0xba8667,.79),skinWarm=mat(0xb57d62),lip=mat(0x92584e),hair=mat(0x201a19,.88),hair2=mat(0x302622,.88),beard=mat(0x332723,.93),white=mat(0xe9e6dd,.89),seam=mat(0xd0cdc5,.9),pants=mat(0x303e4e,.93),shoe=mat(0x191e24,.76),sole=mat(0xaaa9a3),iris=mat(0x4c3327),pupil=mat(0x171312,.3),sclera=mat(0xe9dfd4,.5),gold=mat(0x9d7946,.35,.65),dark=mat(0x211d1a),black=mat(0x19212b);
 const model=new T.Group();scene.add(model);
@@ -71,21 +69,37 @@ for(const s of [-1,1]){ell(head,hair,s*.258,.13,-.045,.049,.154,.16);ell(head,be
 let seed=2026;const rand=()=>{seed=(1664525*seed+1013904223)>>>0;return seed/4294967296};
 for(let i=0;i<135;i++){const phi=rand()*Math.PI*2,theta=rand()*1.14;const x=.275*Math.sin(theta)*Math.cos(phi),y=.22+.18*Math.cos(theta),z=-.035+.225*Math.sin(theta)*Math.sin(phi);const r=.026+rand()*.036;const lock=ell(head,i%5===0?hair2:hair,x,y,z,r,r*(1.2+rand()*.65),r*.88);lock.rotation.set(rand()*.8,rand()*3,rand()*.8-.4)}
 for(let i=0;i<18;i++){const x=-.235+i*.026;const y=.278+.035*Math.cos(x*8);ell(head,i%4?hair:hair2,x,y,.154+rand()*.035,.042,.075+rand()*.025,.046).rotation.z=-.3;}
-const floor=mesh(new T.CircleGeometry(40,64),mat(0x202b36),scene,0,-.055,0);floor.rotation.x=-Math.PI/2;floor.castShadow=false;
-const plinth=mesh(new T.CylinderGeometry(1.13,1.2,.12,96),mat(0x354651,.63,.2),scene,0,-.025,0);const trim=mesh(new T.TorusGeometry(1.14,.012,8,100),mat(0x75bcb3,.35,.4),scene,0,.03,0);trim.rotation.x=Math.PI/2;
-let mode='full',target=new T.Vector3(),position=new T.Vector3(),transition=false;
-function view(m,instant=false){mode=m;const narrow=innerWidth/innerHeight<.75;target.set(0,m==='face'?2.77:1.57,0);position.set(m==='face'?.35:3.2,m==='face'?2.91:2.35,m==='face'?(narrow?2.25:1.66):(narrow?8.8:6.4));if(instant){camera.position.copy(position);controls.target.copy(target);controls.update()}else transition=true;document.querySelector('#full').classList.toggle('active',m==='full');document.querySelector('#face').classList.toggle('active',m==='face')}
-view('full',true);
-controls.addEventListener('start',()=>transition=false);
-document.querySelector('#full').onclick=()=>view('full');document.querySelector('#face').onclick=()=>view('face');
-const spin=document.querySelector('#spin');spin.onclick=()=>{controls.autoRotate=!controls.autoRotate;spin.classList.toggle('active',controls.autoRotate)};
-let outfit=0;const colors=[0xe9e6dd,0x20262c,0xe2b735],edges=[0xd0cdc5,0x333d46,0x32784b];document.querySelector('#outfit').onclick=()=>{outfit=(outfit+1)%colors.length;white.color.setHex(colors[outfit]);seam.color.setHex(edges[outfit])};
-let waveAt=-100;const clock=new T.Clock();document.querySelector('#wave').onclick=()=>{waveAt=clock.getElapsedTime()};
-document.querySelector('#reset').onclick=()=>{controls.autoRotate=false;spin.classList.remove('active');outfit=0;white.color.setHex(colors[0]);seam.color.setHex(edges[0]);waveAt=-100;view('full')};
-addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(devicePixelRatio,1.8));renderer.setSize(innerWidth,innerHeight)});
-status.textContent='';
-renderer.setAnimationLoop(()=>{const t=clock.getElapsedTime();if(transition){camera.position.lerp(position,.075);controls.target.lerp(target,.075);if(camera.position.distanceTo(position)<.012&&controls.target.distanceTo(target)<.012)transition=false}head.rotation.y=Math.sin(t*.7)*.025;head.rotation.x=Math.sin(t*.8)*.012;arms.forEach(({a,s})=>{a.rotation.z=s*(.13+Math.sin(t*1.3)*.014);a.rotation.x=Math.sin(t*.9+s)*.018});const elapsed=t-waveAt;if(elapsed>=0&&elapsed<3){const envelope=Math.min(1,elapsed*4,(3-elapsed)*4);arms[1].a.rotation.z=.13+envelope*(2.05+.18*Math.sin(elapsed*10));}controls.update();renderer.render(scene,camera)});
-}catch(e){console.error(e);status.textContent='Não foi possível iniciar o 3D. Confira se o navegador suporta WebGL e recarregue a página.'}
-</script>
-<script>setTimeout(()=>{const s=document.getElementById('status');if(s.textContent==='Carregando modelo 3D…')s.textContent='O modelo não carregou. Verifique a conexão com a internet e recarregue.'},15000)</script>
-</body></html>
+
+return {model,head,arms};
+}
+const danilo=makeDanilo();danilo.model.scale.setScalar(.64);
+// Animate the two existing leg assemblies around the hips without changing the original avatar.
+const legs=[new T.Group(),new T.Group()];for(let i=0;i<2;i++){legs[i].position.set((i?1:-1)*.19,1.47,0);danilo.model.add(legs[i]);}
+for(const o of [...danilo.model.children]){if(o===legs[0]||o===legs[1]||o===danilo.head||danilo.arms.some(a=>a.a===o))continue;if(o.position.y<1.38&&Math.abs(o.position.x)>.07){const group=legs[o.position.x>0?1:0];o.position.sub(group.position);group.add(o)}}
+let playing=false,ended=false,started=false,time=0,stamina=100,yaw=0,pitch=0,keys={},best=0,touch=null,px=0,py=0;
+try{best=Number(localStorage.getItem('danilo-tag-best'))||0}catch{}$('best').textContent=Math.floor(best)+'s';
+const clock=new T.Clock(),forward=new T.Vector3(),right=new T.Vector3(),move=new T.Vector3(),delta=new T.Vector3();
+function reset(){time=0;stamina=100;camera.position.set(0,1.65,7);camera.rotation.set(0,0,0);yaw=pitch=0;danilo.model.position.set(0,0,-7);danilo.model.rotation.y=0;legs.forEach(l=>l.rotation.x=0);ended=false;hud(14)}
+function hud(distance){$('time').textContent=Math.max(0,Math.ceil(60-time));$('stamina').style.width=stamina+'%';$('msg').textContent=distance<2.5?'Danilo está pertinho!':distance<5?'Danilo está perto!':'Continue fugindo!';$('near').style.opacity=String(T.MathUtils.clamp((3.3-distance)/2.3,0,1))}
+function start(){if(!started||ended)reset();playing=true;started=true;keys={};$('overlay').hidden=true;if(matchMedia('(pointer:fine)').matches&&renderer.domElement.requestPointerLock){try{const p=renderer.domElement.requestPointerLock();p?.catch?.(()=>{})}catch{}}}
+function finish(win){playing=false;ended=true;keys={};if(document.pointerLockElement)document.exitPointerLock();best=Math.max(best,Math.min(60,time));try{localStorage.setItem('danilo-tag-best',String(best))}catch{}$('best').textContent=Math.floor(best)+'s';$('title').textContent=win?'Você escapou!':'Danilo te pegou!';$('desc').textContent=win?'Você conseguiu fugir por 60 segundos. Parabéns!':'Você durou '+time.toFixed(1)+' segundos. Tente bater seu recorde!';$('start').textContent='Jogar novamente';$('overlay').hidden=false}
+function pause(){if(!playing)return;playing=false;keys={};if(document.pointerLockElement)document.exitPointerLock();$('title').textContent='Pausado';$('desc').textContent='O cronômetro está parado.';$('start').textContent='Continuar';$('overlay').hidden=false}
+$('start').onclick=start;$('pause').onclick=pause;
+document.addEventListener('pointerlockchange',()=>{if(playing&&matchMedia('(pointer:fine)').matches&&!document.pointerLockElement)pause()});
+function look(dx,dy){yaw-=dx*.0025;pitch=T.MathUtils.clamp(pitch-dy*.0025,-1.1,1.1);camera.rotation.set(pitch,yaw,0)}
+document.addEventListener('mousemove',e=>{if(playing&&document.pointerLockElement)look(e.movementX,e.movementY)});
+document.addEventListener('keydown',e=>{if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();keys[e.code]=true;if(e.code==='Escape')pause()});document.addEventListener('keyup',e=>keys[e.code]=false);
+window.addEventListener('blur',pause);
+renderer.domElement.addEventListener('pointerdown',e=>{if(!playing||document.pointerLockElement)return;touch=e.pointerId;px=e.clientX;py=e.clientY;renderer.domElement.setPointerCapture(e.pointerId)});
+renderer.domElement.addEventListener('pointermove',e=>{if(playing&&e.pointerId===touch&&!document.pointerLockElement){look(e.clientX-px,e.clientY-py);px=e.clientX;py=e.clientY}});
+for(const ev of ['pointerup','pointercancel','lostpointercapture'])renderer.domElement.addEventListener(ev,e=>{if(touch===e.pointerId)touch=null});
+for(const b of document.querySelectorAll('[data-key]')){b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);keys[b.dataset.key]=true});for(const ev of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,()=>keys[b.dataset.key]=false)}
+function tick(dt){time+=dt;camera.getWorldDirection(forward);forward.y=0;forward.normalize();right.crossVectors(forward,camera.up).normalize();move.set(0,0,0);if(keys.KeyW||keys.ArrowUp)move.add(forward);if(keys.KeyS||keys.ArrowDown)move.sub(forward);if(keys.KeyA||keys.ArrowLeft)move.sub(right);if(keys.KeyD||keys.ArrowRight)move.add(right);
+const moving=move.lengthSq()>0;const running=moving&&(keys.ShiftLeft||keys.ShiftRight)&&stamina>1;stamina=T.MathUtils.clamp(stamina+(running?-24:17)*dt,0,100);
+if(moving)camera.position.addScaledVector(move.normalize(),dt*(running?6.3:4.1));camera.position.x=T.MathUtils.clamp(camera.position.x,-10.3,10.3);camera.position.z=T.MathUtils.clamp(camera.position.z,-10.3,10.3);camera.position.y=1.65+(moving?Math.sin(time*(running?15:10))*.025:0);
+delta.copy(camera.position).sub(danilo.model.position);delta.y=0;const d=delta.length();if(d>0.01){const angle=Math.atan2(delta.x,delta.z);danilo.model.rotation.y+=Math.atan2(Math.sin(angle-danilo.model.rotation.y),Math.cos(angle-danilo.model.rotation.y))*Math.min(1,dt*10);danilo.model.position.addScaledVector(delta.normalize(),Math.min(d,dt*(2.75+time*.032)))}
+danilo.model.position.y=.026*Math.abs(Math.sin(time*10));const swing=Math.sin(time*10)*.42;legs[0].rotation.x=swing;legs[1].rotation.x=-swing;for(const {a,s} of danilo.arms){a.rotation.x=s*swing*.85;a.rotation.z=s*.13}danilo.head.rotation.x=.025*Math.sin(time*10);
+const distance=Math.hypot(camera.position.x-danilo.model.position.x,camera.position.z-danilo.model.position.z);hud(distance);if(distance<.72)finish(false);else if(time>=60)finish(true)}
+reset();renderer.setAnimationLoop(()=>{const dt=Math.min(clock.getDelta(),.05);if(playing)tick(dt);renderer.render(scene,camera)});addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+}catch(err){console.error(err);$('desc').textContent='Não foi possível iniciar o jogo. Verifique a conexão e o suporte a WebGL.';$('start').disabled=true}
+</script></body></html>
