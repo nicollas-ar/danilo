@@ -4,18 +4,19 @@
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Danilo | Avatar 3D</title>
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:#101720;color:#f5f5ef;overflow:hidden}#stage{position:fixed;inset:0}canvas{display:block;touch-action:none}header{position:absolute;top:clamp(18px,4vw,44px);left:clamp(18px,5vw,56px);pointer-events:none}small{color:#8ebebd;letter-spacing:.19em;font-weight:700}h1{font-size:clamp(38px,7vw,84px);letter-spacing:-.07em;line-height:.95;margin:8px 0 10px}p{margin:0;color:#b1bdc8;font-size:13px}.panel{position:absolute;bottom:max(18px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(94%,600px);background:#17212ce8;border:1px solid #344453;border-radius:20px;padding:13px;backdrop-filter:blur(16px);display:grid;gap:10px}.buttons{display:flex;flex-wrap:wrap;gap:7px;justify-content:center}button{border:1px solid #435561;background:#23313d;color:white;border-radius:10px;padding:10px 13px;font:600 13px system-ui;cursor:pointer}button:hover,button.active{background:#a7d6cf;color:#11262a;border-color:#a7d6cf}button:focus-visible{outline:3px solid #fff}.hint{text-align:center;font-size:11px;color:#bdc8d1}#status{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;width:85%;pointer-events:none}#status:empty{display:none}@media(max-width:520px){header p{max-width:190px}.panel{padding:9px}button{padding:8px 11px}}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:#101720;color:#f5f5ef;overflow:hidden}#stage{position:fixed;inset:0}canvas{display:block;touch-action:none}header{position:absolute;top:clamp(18px,4vw,44px);left:clamp(18px,5vw,56px);pointer-events:none}small{color:#8ebebd;letter-spacing:.19em;font-weight:700}h1{font-size:clamp(38px,7vw,84px);letter-spacing:-.07em;line-height:.95;margin:8px 0 10px}p{margin:0;color:#b1bdc8;font-size:13px}.panel{position:absolute;bottom:max(18px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(94%,600px);background:#17212ce8;border:1px solid #344453;border-radius:20px;padding:13px;backdrop-filter:blur(16px);display:grid;gap:10px}.buttons{display:flex;flex-wrap:wrap;gap:7px;justify-content:center}button{border:1px solid #435561;background:#23313d;color:white;border-radius:10px;padding:10px 13px;font:600 13px system-ui;cursor:pointer}button:disabled{opacity:.4;cursor:not-allowed}button:hover:not(:disabled),button.active{background:#a7d6cf;color:#11262a;border-color:#a7d6cf}button:focus-visible{outline:3px solid #fff}.hint{text-align:center;font-size:11px;color:#bdc8d1}#status{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;width:85%;pointer-events:none}#status:empty{display:none}@media(max-width:520px){header p{max-width:190px}.panel{padding:9px}button{padding:8px 11px}}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head>
 <body>
 <div id="stage"></div><header><small>ESTÚDIO DIGITAL / 01</small><h1>Danilo<span style="color:#a7d6cf">.</span></h1><p>Retrato 3D · versão naturalista</p></header>
 <div id="status" role="status">Carregando modelo 3D…</div>
-<section class="panel" aria-label="Controles do personagem"><div class="buttons"><button id="full" class="active">Corpo inteiro</button><button id="face">Rosto</button><button id="spin">Girar</button><button id="outfit">Trocar roupa</button><button id="wave">Acenar</button><button id="reset">Resetar</button></div><div class="hint">Arraste para orbitar · Role ou faça pinça para aproximar</div></section>
+<section class="panel" aria-label="Controles do personagem"><div class="buttons"><button id="full" class="active">Corpo inteiro</button><button id="face">Rosto</button><button id="spin">Girar</button><button id="outfit">Trocar roupa</button><button id="wave">Acenar</button><button id="reset">Resetar</button><button id="upload">Abrir GLB</button><input id="glbInput" type="file" accept=".glb,model/gltf-binary" hidden></div><div id="assetInfo" class="hint" role="status">Modelo provisório · aguardando arquivo 3D texturizado</div><div class="hint">Arraste para orbitar · Role ou faça pinça para aproximar</div></section>
 <script type="module">
 import * as T from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 const status=document.querySelector('#status');
 try{
 const scene=new T.Scene();scene.background=new T.Color(0x101720);scene.fog=new T.Fog(0x101720,12,29);
@@ -122,18 +123,36 @@ tube(model,white,[[s*.16,1.62,.218],[s*.23,1.69,.208],[s*.30,1.73,.19]],.006);
 }
 const floor=mesh(new T.CircleGeometry(40,64),mat(0x27292c),scene,0,-.055,0);floor.rotation.x=-Math.PI/2;floor.castShadow=false;
 const plinth=mesh(new T.CylinderGeometry(1.13,1.2,.12,96),mat(0x354651,.63,.2),scene,0,-.025,0);const trim=mesh(new T.TorusGeometry(1.14,.012,8,100),mat(0x75bcb3,.35,.4),scene,0,.03,0);trim.rotation.x=Math.PI/2;
-let mode='full',target=new T.Vector3(),position=new T.Vector3(),transition=false;
+let mode='full',target=new T.Vector3(),position=new T.Vector3(),transition=false;let imported=null,mixer=null;const loader=new GLTFLoader();const assetInfo=document.querySelector('#assetInfo');
 function view(m,instant=false){mode=m;const narrow=innerWidth/innerHeight<.75;target.set(0,m==='face'?2.66:1.46,0);position.set(m==='face'?.10:1.8,m==='face'?2.70:2.0,m==='face'?(narrow?1.5:1.15):(narrow?7.7:5.8));if(instant){camera.position.copy(position);controls.target.copy(target);controls.update()}else transition=true;document.querySelector('#full').classList.toggle('active',m==='full');document.querySelector('#face').classList.toggle('active',m==='face')}
 view('face',true);
+async function activateGLB(buffer,source){
+const gltf=await new Promise((resolve,reject)=>loader.parse(buffer,'',resolve,reject));
+const root=gltf.scene;root.updateMatrixWorld(true);const box=new T.Box3().setFromObject(root);const size=box.getSize(new T.Vector3());
+if(!Number.isFinite(size.y)||size.y<=0)throw new Error('Modelo sem geometria válida');
+const center=box.getCenter(new T.Vector3()),scale=2.89/size.y;
+const holder=new T.Group();root.scale.multiplyScalar(scale);root.position.x-=center.x*scale;root.position.y-=box.min.y*scale;root.position.z-=center.z*scale;holder.add(root);
+root.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;const mats=Array.isArray(o.material)?o.material:[o.material];mats.forEach(m=>{if('envMapIntensity' in m)m.envMapIntensity=.7;})}});
+if(imported){scene.remove(imported);imported.traverse(o=>{if(o.isMesh){o.geometry?.dispose();(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>m?.dispose())}})}
+imported=holder;scene.add(holder);model.visible=false;mixer=null;
+if(gltf.animations.length){mixer=new T.AnimationMixer(root);mixer.clipAction(gltf.animations[0]).play()}
+document.querySelector('#outfit').disabled=true;document.querySelector('#wave').disabled=true;
+assetInfo.textContent='Modelo GLB carregado · '+source+(gltf.animations.length?' · animação disponível':' · malha estática');
+document.querySelector('header p').textContent='Modelo 3D texturizado · visualização GLB';
+view('full');
+}
+document.querySelector('#upload').onclick=()=>document.querySelector('#glbInput').click();
+document.querySelector('#glbInput').onchange=async e=>{const file=e.target.files[0];if(!file)return;assetInfo.textContent='Carregando '+file.name+'…';try{await activateGLB(await file.arrayBuffer(),file.name)}catch(err){console.error(err);assetInfo.textContent='Falha ao abrir o GLB. Use um arquivo com texturas incorporadas.'}e.target.value='';};
+(async()=>{try{const response=await fetch('./danilo.glb');if(response.ok){const data=await response.arrayBuffer();if(new DataView(data).getUint32(0,true)===0x46546c67)await activateGLB(data,'danilo.glb')}}catch(err){console.warn('Modelo GLB ainda não disponível:',err)}})();
 controls.addEventListener('start',()=>transition=false);
 document.querySelector('#full').onclick=()=>view('full');document.querySelector('#face').onclick=()=>view('face');
 const spin=document.querySelector('#spin');spin.onclick=()=>{controls.autoRotate=!controls.autoRotate;spin.classList.toggle('active',controls.autoRotate)};
 let outfit=0;const colors=[0xe9e6dd,0x20262c,0xe2b735],edges=[0xd0cdc5,0x333d46,0x32784b];document.querySelector('#outfit').onclick=()=>{outfit=(outfit+1)%colors.length;white.color.setHex(colors[outfit]);seam.color.setHex(edges[outfit])};
-let waveAt=-100;const clock=new T.Clock();document.querySelector('#wave').onclick=()=>{waveAt=clock.getElapsedTime()};
+let waveAt=-100;const clock=new T.Clock();let previous=0;document.querySelector('#wave').onclick=()=>{waveAt=clock.getElapsedTime()};
 document.querySelector('#reset').onclick=()=>{controls.autoRotate=false;spin.classList.remove('active');outfit=0;white.color.setHex(colors[0]);seam.color.setHex(edges[0]);waveAt=-100;view('full')};
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(devicePixelRatio,1.8));renderer.setSize(innerWidth,innerHeight)});
 status.textContent='';
-renderer.setAnimationLoop(()=>{const t=clock.getElapsedTime();if(transition){camera.position.lerp(position,.075);controls.target.lerp(target,.075);if(camera.position.distanceTo(position)<.012&&controls.target.distanceTo(target)<.012)transition=false}head.rotation.y=Math.sin(t*.7)*.025;head.rotation.x=Math.sin(t*.8)*.012;arms.forEach(({a,s})=>{a.rotation.z=s*(.13+Math.sin(t*1.3)*.014);a.rotation.x=Math.sin(t*.9+s)*.018});const elapsed=t-waveAt;if(elapsed>=0&&elapsed<3){const envelope=Math.min(1,elapsed*4,(3-elapsed)*4);arms[1].a.rotation.z=.13+envelope*(2.05+.18*Math.sin(elapsed*10));}controls.update();renderer.render(scene,camera)});
+renderer.setAnimationLoop(()=>{const t=clock.getElapsedTime();if(mixer)mixer.update(Math.min(.1,t-previous));previous=t;if(transition){camera.position.lerp(position,.075);controls.target.lerp(target,.075);if(camera.position.distanceTo(position)<.012&&controls.target.distanceTo(target)<.012)transition=false}head.rotation.y=Math.sin(t*.7)*.025;head.rotation.x=Math.sin(t*.8)*.012;arms.forEach(({a,s})=>{a.rotation.z=s*(.13+Math.sin(t*1.3)*.014);a.rotation.x=Math.sin(t*.9+s)*.018});const elapsed=t-waveAt;if(elapsed>=0&&elapsed<3){const envelope=Math.min(1,elapsed*4,(3-elapsed)*4);arms[1].a.rotation.z=.13+envelope*(2.05+.18*Math.sin(elapsed*10));}controls.update();renderer.render(scene,camera)});
 }catch(e){console.error(e);status.textContent='Não foi possível iniciar o 3D. Confira se o navegador suporta WebGL e recarregue a página.'}
 </script>
 <script>setTimeout(()=>{const s=document.getElementById('status');if(s.textContent==='Carregando modelo 3D…')s.textContent='O modelo não carregou. Verifique a conexão com a internet e recarregue.'},15000)</script>
