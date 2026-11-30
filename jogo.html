@@ -1,66 +1,105 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><title>Arena 03 — Desafio do Guardião</title><style>
-*{box-sizing:border-box}body{margin:0;overflow:hidden;background:#07101a;color:#e5f4ff;font:15px system-ui,sans-serif;touch-action:none}canvas{display:block}#hud{position:fixed;inset:20px 20px auto;pointer-events:none;display:grid;gap:10px;max-width:500px}.line{display:flex;justify-content:space-between;font-weight:800;letter-spacing:.07em;font-size:12px}.bar{height:10px;background:#253443;border-radius:10px;overflow:hidden}.bar i{display:block;height:100%;background:#5bd9ef;width:100%;transition:width .12s}.bar.red i{background:#f8a257}#message{color:#b5cbd7;font-size:13px}#reticle{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);width:16px;height:16px;border:1px solid #b5faff;border-radius:50%;pointer-events:none}#overlay{position:fixed;inset:0;background:#06101bdc;display:grid;place-items:center;z-index:10;padding:24px}#overlay[hidden]{display:none}.card{max-width:480px;padding:32px;background:#121e2b;border:1px solid #3f6072;border-radius:24px;text-align:center;box-shadow:0 20px 70px #0008}h1{font-size:clamp(30px,6vw,50px);margin:10px 0;line-height:1;letter-spacing:-.05em}p{color:#b4c5d1;line-height:1.5}button,a{font:700 14px system-ui;color:#07101a;background:#8deaff;border:0;border-radius:12px;padding:14px 20px;cursor:pointer;text-decoration:none;display:inline-block}a{background:transparent;color:#b4c5d1}#flash{position:fixed;inset:0;pointer-events:none;border:0 solid #fbaf65;transition:border-width .1s}#mobile{display:none;position:fixed;inset:auto 12px 22px;justify-content:space-between;align-items:flex-end;pointer-events:none}.dpad{display:grid;grid-template-columns:repeat(3,48px);grid-template-rows:repeat(2,48px);gap:4px}.dpad button,#pulse{pointer-events:auto;padding:0;background:#244455cb;color:white;border:1px solid #719fb0;touch-action:none}#pulse{width:90px;height:90px;border-radius:50%;background:#287c92cc}@media(pointer:coarse){#mobile{display:flex}#hud{inset:12px 12px auto;max-width:300px}.card{padding:24px}}#pause{position:fixed;right:15px;top:15px;background:#243b4e;color:white;padding:9px 12px;z-index:2}
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Pega-pega do Danilo 3D</title><style>
+*{box-sizing:border-box}body{margin:0;overflow:hidden;background:#152735;color:#f4f8fc;font:15px system-ui,sans-serif}canvas{display:block;touch-action:none}#hud{position:fixed;top:16px;left:16px;width:min(290px,70vw);background:#142435e8;border:1px solid #547083;border-radius:15px;padding:14px;pointer-events:none}.stats{display:flex;justify-content:space-between;align-items:center;gap:12px}small{color:#abc3d2;font-size:11px;letter-spacing:.1em;font-weight:bold}.number{font-size:26px;font-weight:800;font-variant-numeric:tabular-nums}.track{height:7px;background:#394e5f;border-radius:6px;overflow:hidden;margin:7px 0}.track i{height:100%;display:block;width:100%;background:#90e5b1}#msg{font-size:12px;color:#bce8f6}#pause{position:fixed;right:16px;top:16px}button,a{font:700 14px system-ui;border:0;border-radius:10px;padding:12px 17px;color:#10242b;background:#b5ead8;cursor:pointer;text-decoration:none}button:focus-visible,a:focus-visible{outline:3px solid white}#overlay{position:fixed;inset:0;display:grid;place-items:center;background:#101d2de8;padding:18px;z-index:8}#overlay[hidden]{display:none}.card{max-width:450px;text-align:center;background:#1c3345;border:1px solid #607d8d;border-radius:24px;padding:30px;box-shadow:0 20px 80px #0006}h1{font-size:clamp(31px,7vw,54px);letter-spacing:-.06em;line-height:1;margin:12px 0}p{line-height:1.5;color:#c2d6e1}a{display:inline-block;background:transparent;color:#c2d6e1}.controls{position:fixed;inset:auto 16px max(16px,env(safe-area-inset-bottom));display:none;justify-content:space-between;align-items:end;pointer-events:none}.dpad{display:grid;grid-template-columns:repeat(3,52px);grid-template-rows:repeat(2,52px);gap:4px}.controls button{pointer-events:auto;touch-action:none;padding:0;background:#234c61dd;color:white;border:1px solid #8bb2c2}#run{width:80px;height:80px;border-radius:50%}#center{position:fixed;top:50%;left:50%;width:5px;height:5px;background:#fff8;border-radius:50%;pointer-events:none}#near{position:fixed;inset:0;box-shadow:inset 0 0 85px #ecab5966;pointer-events:none;opacity:0;transition:opacity .15s} @media(pointer:coarse){.controls{display:flex}} 
 </style><script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script></head><body>
-<div id="hud"><div class="line"><span>GUARDIÃO • NÚCLEO</span><span id="bossNum">100%</span></div><div class="bar red"><i id="bossBar"></i></div><div class="line"><span>SEU ESCUDO</span><span id="shieldNum">100%</span></div><div class="bar"><i id="shieldBar"></i></div><div id="message">FASE 1 • Calibração</div></div><div id="reticle"></div><div id="flash"></div><button id="pause">Pausa</button><div id="mobile"><div class="dpad"><span></span><button data-key="KeyW">▲</button><span></span><button data-key="KeyA">◀</button><button data-key="KeyS">▼</button><button data-key="KeyD">▶</button></div><button id="pulse">PULSO</button></div>
-<div id="overlay"><div class="card"><small>ARENA 03 / SIMULAÇÃO ARCADE</small><h1 id="heading">O Guardião</h1><p id="description">Desative o núcleo do robô com pulsos de energia. Desvie das esferas e sobreviva às três fases.</p><p>PC: WASD, mouse, clique ou espaço. Celular: setas, arraste a tela e toque em PULSO.</p><button id="start">Entrar na arena</button><a href="./index.html">Voltar ao Danilo 3D</a></div></div>
+<div id="hud"><div class="stats"><div><small>TEMPO</small><div id="time" class="number">60</div></div><div><small>RECORDE</small><div id="best" class="number">0s</div></div></div><small>FÔLEGO</small><div class="track"><i id="stamina"></i></div><div id="msg">Danilo está chegando!</div></div><div id="center"></div><div id="near"></div><button id="pause">Pausar</button>
+<div class="controls"><div class="dpad"><span></span><button data-key="KeyW">▲</button><span></span><button data-key="KeyA">◀</button><button data-key="KeyS">▼</button><button data-key="KeyD">▶</button></div><button id="run" data-key="ShiftLeft">CORRER</button></div>
+<div id="overlay"><div class="card"><small>DESAFIO DE PEGA-PEGA • 3D</small><h1 id="title">Fuja do Danilo!</h1><p id="desc">Você tem 60 segundos para escapar do Danilo dentro da sala. Se ele encostar em você, é a vez dele de ganhar. Sem armas, só corrida!</p><p>PC: WASD e mouse. Shift para correr. Celular: setas e arraste a tela para olhar.</p><button id="start">Começar</button><a href="./index.html">Ver o avatar</a></div></div>
 <script type="module">
 import * as T from 'three';
 const $=id=>document.getElementById(id);
 try{
-const scene=new T.Scene();scene.background=new T.Color(0x101b27);scene.fog=new T.Fog(0x101b27,18,34);
-const camera=new T.PerspectiveCamera(72,innerWidth/innerHeight,.05,60);camera.rotation.order='YXZ';
-const renderer=new T.WebGLRenderer({antialias:true});renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.toneMapping=T.ACESFilmicToneMapping;document.body.prepend(renderer.domElement);
-scene.add(new T.HemisphereLight(0xb8d6ef,0x263444,1.8));
-function material(c,metal=0,rough=.7,em=0){return new T.MeshStandardMaterial({color:c,metalness:metal,roughness:rough,emissive:em,emissiveIntensity:em?1.5:0})}
-const steel=material(0x506477,.7,.38),wall=material(0x283847,.4,.65),trim=material(0x172433,.65,.4),cyan=material(0x65f3ff,.2,.3,0x189db4),amber=material(0xffba66,.1,.4,0xff6d17);
-function mesh(g,m,p,x=0,y=0,z=0){const o=new T.Mesh(g,m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;p.add(o);return o}
-function box(p,m,x,y,z,w,h,d){return mesh(new T.BoxGeometry(w,h,d),m,p,x,y,z)}
-const room=new T.Group();scene.add(room);
-box(room,wall,0,-.15,0,16,.3,16);box(room,wall,0,5.1,0,16,.2,16);box(room,wall,-8,2.5,0,.25,5,16);box(room,wall,8,2.5,0,.25,5,16);box(room,wall,0,2.5,-8,16,5,.25);box(room,wall,0,2.5,8,16,5,.25);
-for(let i=-7;i<=7;i+=2){for(const s of [-1,1]){box(room,trim,s*7.78,2.5,i,.25,4.9,.22);box(room,trim,i,2.5,s*7.78,.22,4.9,.25);box(room,cyan,s*7.7,3.8,i,.1,.07,1.25);box(room,cyan,i,3.8,s*7.7,1.25,.07,.1)}}
-const grid=new T.GridHelper(16,16,0x486577,0x344957);grid.position.y=.012;scene.add(grid);
-for(const x of [-4,4])for(const z of [-4,4]){box(room,cyan,x,4.94,z,2.7,.04,.22);const l=new T.PointLight(0xa4deff,22,12,2);l.position.set(x,4.6,z);scene.add(l)}
-const key=new T.DirectionalLight(0xc4eaff,2);key.position.set(3,7,3);key.castShadow=true;Object.assign(key.shadow.camera,{left:-10,right:10,top:10,bottom:-10,near:.1,far:25});key.shadow.mapSize.set(1024,1024);scene.add(key);
-const boss=new T.Group();scene.add(boss);
-const shell=material(0x8a9cac,.8,.3),dark=material(0x222b35,.65,.42);
-const orb=mesh(new T.IcosahedronGeometry(.82,2),shell,boss,0,1.35,0);const core=mesh(new T.SphereGeometry(.34,24,16),cyan,boss,0,1.35,.71);
-const eye=mesh(new T.BoxGeometry(.8,.12,.08),amber,boss,0,2.1,.47);
-mesh(new T.DodecahedronGeometry(.49,0),dark,boss,0,2.08,0);
-const rings=[];for(let j=0;j<3;j++){const ring=mesh(new T.TorusGeometry(1.02+j*.13,.045,10,64),j===1?amber:cyan,boss,0,1.28,0);ring.rotation.x=Math.PI*.5+j*.47;rings.push(ring)}
-for(const s of [-1,1]){mesh(new T.IcosahedronGeometry(.4,1),shell,boss,s*.9,1.25,0);mesh(new T.SphereGeometry(.19,16,12),amber,boss,s*.94,1.17,.2)}
-const lamp=new T.PointLight(0x53dcff,9,4);lamp.position.y=1.4;boss.add(lamp);
-const pulseGeo=new T.SphereGeometry(.13,12,8),hazardGeo=new T.SphereGeometry(.21,16,10);
-let pulses=[],hazards=[],effects=[],hp=100,energy=100,phase=1,elapsed=0,fireAt=-1,attackAt=0,playing=false,ended=false,started=false,yaw=0,pitch=0,keys={};
-const clock=new T.Clock(),ray=new T.Raycaster();const forward=new T.Vector3(),right=new T.Vector3(),movement=new T.Vector3();let touchId=null,lastX=0,lastY=0;
-function updateHUD(){for(const [val,bar,num] of [[hp,'bossBar','bossNum'],[energy,'shieldBar','shieldNum']]){$(bar).style.width=Math.max(0,val)+'%';$(num).textContent=Math.ceil(Math.max(0,val))+'%'}$('message').textContent='FASE '+phase+' • '+['','Calibração','Rotação acelerada','Sobrecarga'][phase]}
-function clear(arr){for(const o of arr)scene.remove(o.mesh);arr.length=0}
-function reset(){clear(pulses);clear(hazards);clear(effects);hp=energy=100;phase=1;elapsed=0;fireAt=-1;attackAt=1.2;camera.position.set(0,1.62,5.5);boss.position.set(0,0,-3.8);yaw=pitch=0;camera.rotation.set(0,0,0);ended=false;updateHUD()}
-function start(){if(!started||ended)reset();started=true;playing=true;$('overlay').hidden=true;keys={};if(matchMedia('(pointer:fine)').matches&&renderer.domElement.requestPointerLock)renderer.domElement.requestPointerLock().catch?.(()=>{})}
-function stop(win){playing=false;ended=true;document.exitPointerLock?.();$('heading').textContent=win?'Núcleo desativado!':'Escudo esgotado';$('description').textContent=win?'Você venceu as três fases em '+Math.round(elapsed)+' segundos.':'O Guardião venceu esta rodada. Tente outra estratégia.';$('start').textContent='Jogar novamente';$('overlay').hidden=false}
-function pause(){if(!playing)return;playing=false;document.exitPointerLock?.();$('heading').textContent='Pausado';$('description').textContent='A arena está congelada.';$('start').textContent='Continuar';$('overlay').hidden=false;keys={}}
+const scene=new T.Scene();scene.background=new T.Color(0x344859);scene.fog=new T.Fog(0x344859,24,48);
+const camera=new T.PerspectiveCamera(73,innerWidth/innerHeight,.04,80);camera.rotation.order='YXZ';
+const renderer=new T.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.outputColorSpace=T.SRGBColorSpace;document.body.prepend(renderer.domElement);
+scene.add(new T.HemisphereLight(0xe8f4ff,0x80715f,2.1));const sun=new T.DirectionalLight(0xffeed8,2.2);sun.position.set(4,8,3);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);Object.assign(sun.shadow.camera,{left:-13,right:13,top:13,bottom:-13,near:.1,far:30});scene.add(sun);
+const mat=(c,r=.8)=>new T.MeshStandardMaterial({color:c,roughness:r});
+const floorMat=mat(0x8b9ca2),wallMat=mat(0xced8df),trimMat=mat(0x344f61),doorMat=mat(0x54778c);
+function box(m,x,y,z,w,h,d){const o=new T.Mesh(new T.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;scene.add(o);return o}
+box(floorMat,0,-.14,0,22,.25,22);box(wallMat,0,4.1,0,22,.2,22);
+for(const s of [-1,1]){box(wallMat,s*11,2,0,.25,4,22);box(wallMat,0,2,s*11,22,4,.25);box(trimMat,s*10.82,.16,0,.08,.30,22);box(trimMat,0,.16,s*10.82,22,.3,.08)}
+const grid=new T.GridHelper(22,22,0xaeb9be,0xaeb9be);grid.position.y=.005;scene.add(grid);
+for(let i=-8;i<=8;i+=4){for(const s of [-1,1]){box(trimMat,s*10.78,2,i,.13,3.9,.10);box(trimMat,i,2,s*10.78,.10,3.9,.13)}}
+box(doorMat,0,1.24,-10.81,2.3,2.48,.12);box(trimMat,0,2.54,-10.72,2.6,.15,.13);
+for(const x of [-6,0,6])for(const z of [-6,0,6]){const m=new T.MeshBasicMaterial({color:0xf6f9ff});box(m,x,3.95,z,2.7,.055,.5)}
+// Reuse original avatar geometry in a separate scope.
+function makeDanilo(){
+const mat=(c,r=.75,m=0)=>new T.MeshStandardMaterial({color:c,roughness:r,metalness:m});
+const skin=mat(0xba8667,.79),skinWarm=mat(0xb57d62),lip=mat(0x92584e),hair=mat(0x201a19,.88),hair2=mat(0x302622,.88),beard=mat(0x332723,.93),white=mat(0xe9e6dd,.89),seam=mat(0xd0cdc5,.9),pants=mat(0x303e4e,.93),shoe=mat(0x191e24,.76),sole=mat(0xaaa9a3),iris=mat(0x4c3327),pupil=mat(0x171312,.3),sclera=mat(0xe9dfd4,.5),gold=mat(0x9d7946,.35,.65),dark=mat(0x211d1a),black=mat(0x19212b);
+const model=new T.Group();scene.add(model);
+const sphere=new T.SphereGeometry(1,36,24);
+function mesh(geo,m,p,x=0,y=0,z=0){const o=new T.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;p.add(o);return o}
+function ell(p,m,x,y,z,a,b,c){const o=mesh(sphere,m,p,x,y,z);o.scale.set(a,b,c);return o}
+function tube(p,m,pts,r=.012){const curve=new T.CatmullRomCurve3(pts.map(v=>new T.Vector3(...v)));return mesh(new T.TubeGeometry(curve,Math.max(16,pts.length*6),r,8,false),m,p)}
+function limb(p,m,a,b,r1,r2){const av=new T.Vector3(...a),bv=new T.Vector3(...b),d=bv.clone().sub(av);const o=mesh(new T.CylinderGeometry(r2,r1,d.length(),28,1),m,p);o.position.copy(av.add(bv).multiplyScalar(.5));o.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),d.normalize());return o}
+function rings(p,m,rows,n=64){const v=[],idx=[];for(const [y,rx,rz,z=0] of rows){for(let j=0;j<n;j++){let a=j*2*Math.PI/n;v.push(Math.sin(a)*rx,y,Math.cos(a)*rz+z)}}for(let i=0;i<rows.length-1;i++)for(let j=0;j<n;j++){let a=i*n+j,b=i*n+(j+1)%n,c=a+n,d=b+n;idx.push(a,b,c,b,d,c)}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.setIndex(idx);g.computeVertexNormals();return mesh(g,m,p)}
+// Body: tailored T-shirt, jeans and shoes.
+const torso=rings(model,white,[[1.45,.01,.01],[1.45,.36,.21],[1.57,.38,.22],[1.78,.36,.22],[2.02,.43,.25],[2.24,.49,.25],[2.35,.42,.21],[2.43,.19,.14],[2.44,.01,.01]]);
+ell(model,pants,0,1.44,0,.37,.18,.22);
+const collar=mesh(new T.TorusGeometry(.172,.027,12,48),seam,model,0,2.409,.015);collar.rotation.x=Math.PI/2;collar.scale.y=.85;
+ell(model,skin,0,2.45,0,.15,.22,.145);
+for(const s of [-1,1]){
+const x=s*.19;limb(model,pants,[x,1.47,0],[x*1.12,.83,.015],.19,.15);ell(model,pants,x*1.12,.83,.015,.15,.18,.16);limb(model,pants,[x*1.12,.87,.015],[x*1.22,.20,0],.145,.107);
+tube(model,black,[[x+s*.158,1.36,.02],[x+s*.15,1.0,.015],[x*1.22+s*.10,.25,.02]],.008);
+ell(model,shoe,x*1.22,.145,.10,.145,.125,.255);ell(model,sole,x*1.22,.06,.105,.15,.045,.265);for(let i=0;i<4;i++)tube(model,sole,[[x*1.22-.063,.22-i*.012,.13+i*.035],[x*1.22+.063,.22-i*.012,.13+i*.035]],.008);
+}
+const arms=[];
+for(const s of [-1,1]){const a=new T.Group();a.position.set(s*.435,2.27,0);model.add(a);a.rotation.z=s*.13;const sleeve=limb(a,white,[0,.015,0],[s*.11,-.32,0],.185,.151);ell(a,white,0,-.025,0,.18,.18,.19);const cuff=limb(a,seam,[s*.10,-.29,0],[s*.12,-.33,0],.154,.154);
+limb(a,skin,[s*.12,-.31,0],[s*.14,-.58,0],.127,.105);ell(a,skin,s*.14,-.58,0,.108,.12,.105);limb(a,skin,[s*.14,-.57,0],[s*.13,-.94,.025],.102,.067);
+ell(a,skin,s*.13,-1.02,.026,.086,.132,.064);for(let j=0;j<4;j++)ell(a,skin,s*.13+(j-1.5)*.036,-1.095-(1-Math.abs(j-1.5)/2)*.018,.03,.022,.065,.026);ell(a,skin,s*.058,-1.0,.065,.029,.067,.032).rotation.z=-s*.4;arms.push({a,s,sleeve,cuff});}
+tube(model,dark,[[-.145,2.42,.115],[-.20,2.31,.24],[-.12,2.12,.254],[0,2.03,.26],[.12,2.12,.254],[.20,2.31,.24],[.145,2.42,.115]],.012);
+mesh(new T.BoxGeometry(.025,.105,.018),gold,model,0,1.99,.278);mesh(new T.BoxGeometry(.070,.024,.018),gold,model,0,2.005,.28);
+// Head: custom silhouette, layered facial geometry and sculpted hair.
+const head=new T.Group();head.position.set(0,2.76,0);model.add(head);
+const profile=[[-.32,.085,.115,.015],[-.29,.17,.17,.025],[-.22,.24,.205,.015],[-.12,.285,.234,0],[0,.29,.245,0],[.13,.285,.24,-.012],[.24,.265,.222,-.025],[.33,.20,.18,-.035],[.38,.075,.08,-.035],[.39,.001,.001,-.035]];
+rings(head,skin,profile);
+for(const s of [-1,1]){ell(head,skin,s*.292,-.015,-.012,.061,.11,.065);ell(head,skinWarm,s*.321,-.015,.019,.025,.064,.032);ell(head,skin,s*.323,-.068,.016,.028,.038,.031);
+ell(head,skin,s*.14,.004,.212,.12,.09,.052);ell(head,skinWarm,s*.119,.081,.223,.115,.045,.036).rotation.z=s*.06;
+const eye=ell(head,sclera,s*.118,.061,.247,.079,.032,.023);eye.rotation.y=s*.16;ell(head,iris,s*.118,.060,.267,.029,.029,.012);ell(head,pupil,s*.118,.060,.277,.015,.019,.006);ell(head,sclera,s*.111,.071,.282,.007,.007,.004);
+tube(head,dark,[[s*.046,.064,.25],[s*.085,.086,.267],[s*.137,.087,.267],[s*.193,.063,.23]],.009);tube(head,skinWarm,[[s*.047,.055,.25],[s*.11,.034,.266],[s*.161,.043,.255],[s*.19,.06,.23]],.007);
+tube(head,hair,[[s*.047,.139,.244],[s*.088,.154,.258],[s*.147,.151,.25],[s*.21,.126,.215]],.021);}
+ell(head,skin,0,.024,.245,.054,.10,.058);ell(head,skin,0,-.058,.289,.064,.046,.053);
+for(const s of [-1,1]){ell(head,skinWarm,s*.045,-.072,.269,.035,.025,.035);ell(head,dark,s*.035,-.089,.286,.014,.008,.010);}
+function beardSurface(){const v=[],idx=[],N=72,M=22;for(let i=0;i<=M;i++)for(let j=0;j<=N;j++){let a=-Math.PI*.78+Math.PI*1.56*j/N;const top=-.105+.125*Math.pow(Math.abs(Math.sin(a)),2.5);const y=-.305+(top+.305)*i/M;let k=0;while(k<profile.length-2&&profile[k+1][0]<y)k++;const A=profile[k],B=profile[k+1],t=(y-A[0])/(B[0]-A[0]);const rx=T.MathUtils.lerp(A[1],B[1],t)+.012,rz=T.MathUtils.lerp(A[2],B[2],t)+.013,z=T.MathUtils.lerp(A[3],B[3],t);v.push(Math.sin(a)*rx,y,Math.cos(a)*rz+z)}for(let i=0;i<M;i++)for(let j=0;j<N;j++){let a=i*(N+1)+j,b=a+1,c=a+N+1;idx.push(a,b,c,b,c+1,c)}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.setIndex(idx);g.computeVertexNormals();const m=beard.clone();m.side=T.DoubleSide;mesh(g,m,head)}
+beardSurface();
+ell(head,skin,0,-.154,.244,.078,.049,.026);tube(head,lip,[[-.067,-.151,.251],[-.03,-.157,.27],[0,-.154,.274],[.03,-.157,.27],[.067,-.151,.251]],.012);
+tube(head,dark,[[-.063,-.155,.257],[0,-.164,.278],[.063,-.155,.257]],.005);
+for(const s of [-1,1])tube(head,beard,[[s*.006,-.108,.273],[s*.037,-.117,.266],[s*.078,-.135,.25]],.023);
+ell(head,hair,0,.223,-.045,.287,.186,.247);ell(head,hair,0,.14,-.145,.28,.19,.15);
+for(const s of [-1,1]){ell(head,hair,s*.258,.13,-.045,.049,.154,.16);ell(head,beard,s*.265,-.028,.03,.035,.078,.085)}
+let seed=2026;const rand=()=>{seed=(1664525*seed+1013904223)>>>0;return seed/4294967296};
+for(let i=0;i<135;i++){const phi=rand()*Math.PI*2,theta=rand()*1.14;const x=.275*Math.sin(theta)*Math.cos(phi),y=.22+.18*Math.cos(theta),z=-.035+.225*Math.sin(theta)*Math.sin(phi);const r=.026+rand()*.036;const lock=ell(head,i%5===0?hair2:hair,x,y,z,r,r*(1.2+rand()*.65),r*.88);lock.rotation.set(rand()*.8,rand()*3,rand()*.8-.4)}
+for(let i=0;i<18;i++){const x=-.235+i*.026;const y=.278+.035*Math.cos(x*8);ell(head,i%4?hair:hair2,x,y,.154+rand()*.035,.042,.075+rand()*.025,.046).rotation.z=-.3;}
+
+return {model,head,arms};
+}
+const danilo=makeDanilo();danilo.model.scale.setScalar(.64);
+// Animate the two existing leg assemblies around the hips without changing the original avatar.
+const legs=[new T.Group(),new T.Group()];for(let i=0;i<2;i++){legs[i].position.set((i?1:-1)*.19,1.47,0);danilo.model.add(legs[i]);}
+for(const o of [...danilo.model.children]){if(o===legs[0]||o===legs[1]||o===danilo.head||danilo.arms.some(a=>a.a===o))continue;if(o.position.y<1.38&&Math.abs(o.position.x)>.07){const group=legs[o.position.x>0?1:0];group.attach(o)}}
+let playing=false,ended=false,started=false,time=0,stamina=100,yaw=0,pitch=0,keys={},best=0,touch=null,px=0,py=0;
+try{best=Number(localStorage.getItem('danilo-tag-best'))||0}catch{}$('best').textContent=Math.floor(best)+'s';
+const clock=new T.Clock(),forward=new T.Vector3(),right=new T.Vector3(),move=new T.Vector3(),delta=new T.Vector3();
+function reset(){time=0;stamina=100;camera.position.set(0,1.65,7);camera.rotation.set(0,0,0);yaw=pitch=0;danilo.model.position.set(0,0,-7);danilo.model.rotation.y=0;legs.forEach(l=>l.rotation.x=0);ended=false;hud(14)}
+function hud(distance){$('time').textContent=Math.max(0,Math.ceil(60-time));$('stamina').style.width=stamina+'%';$('msg').textContent=distance<2.5?'Danilo está pertinho!':distance<5?'Danilo está perto!':'Continue fugindo!';$('near').style.opacity=String(T.MathUtils.clamp((3.3-distance)/2.3,0,1))}
+function start(){if(!started||ended)reset();playing=true;started=true;keys={};$('overlay').hidden=true;if(matchMedia('(pointer:fine)').matches&&renderer.domElement.requestPointerLock){try{const p=renderer.domElement.requestPointerLock();p?.catch?.(()=>{})}catch{}}}
+function finish(win){playing=false;ended=true;keys={};if(document.pointerLockElement)document.exitPointerLock();best=Math.max(best,Math.min(60,time));try{localStorage.setItem('danilo-tag-best',String(best))}catch{}$('best').textContent=Math.floor(best)+'s';$('title').textContent=win?'Você escapou!':'Danilo te pegou!';$('desc').textContent=win?'Você conseguiu fugir por 60 segundos. Parabéns!':'Você durou '+time.toFixed(1)+' segundos. Tente bater seu recorde!';$('start').textContent='Jogar novamente';$('overlay').hidden=false}
+function pause(){if(!playing)return;playing=false;keys={};if(document.pointerLockElement)document.exitPointerLock();$('title').textContent='Pausado';$('desc').textContent='O cronômetro está parado.';$('start').textContent='Continuar';$('overlay').hidden=false}
 $('start').onclick=start;$('pause').onclick=pause;
-document.addEventListener('pointerlockchange',()=>{if(started&&playing&&!document.pointerLockElement&&matchMedia('(pointer:fine)').matches)pause()});
-function look(dx,dy){yaw-=dx*.0026;pitch=T.MathUtils.clamp(pitch-dy*.0026,-1.05,1.05);camera.rotation.set(pitch,yaw,0)}
+document.addEventListener('pointerlockchange',()=>{if(playing&&matchMedia('(pointer:fine)').matches&&!document.pointerLockElement)pause()});
+function look(dx,dy){yaw-=dx*.0025;pitch=T.MathUtils.clamp(pitch-dy*.0025,-1.1,1.1);camera.rotation.set(pitch,yaw,0)}
 document.addEventListener('mousemove',e=>{if(playing&&document.pointerLockElement)look(e.movementX,e.movementY)});
-document.addEventListener('keydown',e=>{keys[e.code]=true;if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();if(e.code==='Space'&&playing)pulse();if(e.code==='Escape')pause()});document.addEventListener('keyup',e=>keys[e.code]=false);window.addEventListener('blur',()=>{keys={};pause()});
-renderer.domElement.addEventListener('pointerdown',e=>{if(!playing)return;if(e.pointerType==='touch'){touchId=e.pointerId;lastX=e.clientX;lastY=e.clientY;renderer.domElement.setPointerCapture(e.pointerId)}else pulse()});
-renderer.domElement.addEventListener('pointermove',e=>{if(playing&&touchId===e.pointerId){look(e.clientX-lastX,e.clientY-lastY);lastX=e.clientX;lastY=e.clientY}});
-for(const event of ['pointerup','pointercancel'])renderer.domElement.addEventListener(event,e=>{if(touchId===e.pointerId)touchId=null});
-for(const b of document.querySelectorAll('[data-key]')){b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);keys[b.dataset.key]=true});for(const event of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(event,()=>keys[b.dataset.key]=false)}
-$('pulse').addEventListener('pointerdown',e=>{e.preventDefault();pulse()});
-let audio;function beep(freq){try{audio??=new (window.AudioContext||window.webkitAudioContext)();if(audio.state==='suspended')audio.resume();const o=audio.createOscillator(),g=audio.createGain();o.type='sine';o.frequency.setValueAtTime(freq,audio.currentTime);o.frequency.exponentialRampToValueAtTime(freq*.6,audio.currentTime+.09);g.gain.setValueAtTime(.045,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.1);o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+.11)}catch{}}
-function pulse(){if(!playing||elapsed-fireAt<.33)return;fireAt=elapsed;camera.getWorldDirection(forward);const p=mesh(pulseGeo,cyan,scene);p.position.copy(camera.position).addScaledVector(forward,.45);p.castShadow=false;pulses.push({mesh:p,vel:forward.clone().multiplyScalar(14),life:1.7});beep(620)}
-function spawnHazard(){const origin=boss.position.clone().add(new T.Vector3(0,1.35,0));const dir=camera.position.clone().sub(origin).normalize();const count=phase===3?3:phase===2?2:1;for(let i=0;i<count;i++){const d=dir.clone().applyAxisAngle(new T.Vector3(0,1,0),(i-(count-1)/2)*.24);const m=mesh(hazardGeo,amber,scene);m.position.copy(origin).addScaledVector(d,1);m.castShadow=false;hazards.push({mesh:m,vel:d.multiplyScalar(2.5+phase*.65),life:6})}}
-function burst(pos){const m=mesh(new T.TorusGeometry(.18,.025,8,24),cyan,scene);m.position.copy(pos);m.quaternion.copy(camera.quaternion);effects.push({mesh:m,life:.32})}
-function advance(arr,dt,hit){for(let i=arr.length-1;i>=0;i--){const o=arr[i];const old=o.mesh.position.clone();o.mesh.position.addScaledVector(o.vel,dt);o.life-=dt;const p=o.mesh.position;const collision=hit(o,old,p);if(collision||o.life<=0||Math.abs(p.x)>7.8||Math.abs(p.z)>7.8||p.y<.05||p.y>4.95){scene.remove(o.mesh);arr.splice(i,1)}}}
-function nearSegment(a,b,p,r){const ab=b.clone().sub(a),t=T.MathUtils.clamp(p.clone().sub(a).dot(ab)/Math.max(1e-8,ab.lengthSq()),0,1);return a.clone().addScaledVector(ab,t).distanceTo(p)<r}
-function tick(dt){elapsed+=dt;phase=hp>65?1:hp>30?2:3;camera.getWorldDirection(forward);forward.y=0;forward.normalize();right.crossVectors(forward,camera.up).normalize();movement.set(0,0,0);if(keys.KeyW||keys.ArrowUp)movement.add(forward);if(keys.KeyS||keys.ArrowDown)movement.sub(forward);if(keys.KeyD||keys.ArrowRight)movement.add(right);if(keys.KeyA||keys.ArrowLeft)movement.sub(right);if(movement.lengthSq())camera.position.addScaledVector(movement.normalize(),dt*4.6);camera.position.x=T.MathUtils.clamp(camera.position.x,-7.35,7.35);camera.position.z=T.MathUtils.clamp(camera.position.z,-7.35,7.35);
-boss.position.x=Math.sin(elapsed*(.42+phase*.16))*3.7;boss.position.z=-2.6+Math.cos(elapsed*.55)*2.0;boss.position.y=.15+Math.sin(elapsed*2)*.15;boss.rotation.y=Math.atan2(camera.position.x-boss.position.x,camera.position.z-boss.position.z);rings.forEach((r,i)=>{r.rotation.z+=dt*(i+1)*.45;r.rotation.y+=dt*.5});core.scale.setScalar(1+.08*Math.sin(elapsed*6));if(elapsed>=attackAt){spawnHazard();attackAt=elapsed+Math.max(.7,2.15-phase*.45)}
-const center=boss.position.clone().add(new T.Vector3(0,1.35,0));
-advance(pulses,dt,(o,a,b)=>{if(nearSegment(a,b,center,.93)){hp=Math.max(0,hp-4);burst(b);beep(860);return true}return false});
-advance(hazards,dt,(o,a,b)=>{if(nearSegment(a,b,camera.position,.48)){energy=Math.max(0,energy-8);$('flash').style.borderWidth='15px';setTimeout(()=>$('flash').style.borderWidth='0',130);beep(150);return true}return false});
-for(let i=effects.length-1;i>=0;i--){const o=effects[i];o.life-=dt;o.mesh.scale.addScalar(dt*8);if(o.life<=0){scene.remove(o.mesh);o.mesh.geometry.dispose();effects.splice(i,1)}}
-updateHUD();if(hp<=0)stop(true);else if(energy<=0)stop(false)}
+document.addEventListener('keydown',e=>{if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();keys[e.code]=true;if(e.code==='Escape')pause()});document.addEventListener('keyup',e=>keys[e.code]=false);
+window.addEventListener('blur',pause);
+renderer.domElement.addEventListener('pointerdown',e=>{if(!playing||document.pointerLockElement)return;touch=e.pointerId;px=e.clientX;py=e.clientY;renderer.domElement.setPointerCapture(e.pointerId)});
+renderer.domElement.addEventListener('pointermove',e=>{if(playing&&e.pointerId===touch&&!document.pointerLockElement){look(e.clientX-px,e.clientY-py);px=e.clientX;py=e.clientY}});
+for(const ev of ['pointerup','pointercancel','lostpointercapture'])renderer.domElement.addEventListener(ev,e=>{if(touch===e.pointerId)touch=null});
+for(const b of document.querySelectorAll('[data-key]')){b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);keys[b.dataset.key]=true});for(const ev of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,()=>keys[b.dataset.key]=false)}
+function tick(dt){time+=dt;camera.getWorldDirection(forward);forward.y=0;forward.normalize();right.crossVectors(forward,camera.up).normalize();move.set(0,0,0);if(keys.KeyW||keys.ArrowUp)move.add(forward);if(keys.KeyS||keys.ArrowDown)move.sub(forward);if(keys.KeyA||keys.ArrowLeft)move.sub(right);if(keys.KeyD||keys.ArrowRight)move.add(right);
+const moving=move.lengthSq()>0;const running=moving&&(keys.ShiftLeft||keys.ShiftRight)&&stamina>1;stamina=T.MathUtils.clamp(stamina+(running?-24:17)*dt,0,100);
+if(moving)camera.position.addScaledVector(move.normalize(),dt*(running?6.3:4.1));camera.position.x=T.MathUtils.clamp(camera.position.x,-10.3,10.3);camera.position.z=T.MathUtils.clamp(camera.position.z,-10.3,10.3);camera.position.y=1.65+(moving?Math.sin(time*(running?15:10))*.025:0);
+delta.copy(camera.position).sub(danilo.model.position);delta.y=0;const d=delta.length();if(d>0.01){const angle=Math.atan2(delta.x,delta.z);danilo.model.rotation.y+=Math.atan2(Math.sin(angle-danilo.model.rotation.y),Math.cos(angle-danilo.model.rotation.y))*Math.min(1,dt*10);danilo.model.position.addScaledVector(delta.normalize(),Math.min(d,dt*(2.75+time*.032)))}
+danilo.model.position.y=.026*Math.abs(Math.sin(time*10));const swing=Math.sin(time*10)*.42;legs[0].rotation.x=swing;legs[1].rotation.x=-swing;for(const {a,s} of danilo.arms){a.rotation.x=s*swing*.85;a.rotation.z=s*.13}danilo.head.rotation.x=.025*Math.sin(time*10);
+const distance=Math.hypot(camera.position.x-danilo.model.position.x,camera.position.z-danilo.model.position.z);hud(distance);if(distance<.72)finish(false);else if(time>=60)finish(true)}
 reset();renderer.setAnimationLoop(()=>{const dt=Math.min(clock.getDelta(),.05);if(playing)tick(dt);renderer.render(scene,camera)});addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
-}catch(e){console.error(e);$('description').textContent='Não foi possível iniciar o 3D. Verifique WebGL e recarregue.';$('start').disabled=true}
+}catch(err){console.error(err);$('desc').textContent='Não foi possível iniciar o jogo. Verifique a conexão e o suporte a WebGL.';$('start').disabled=true}
 </script></body></html>
