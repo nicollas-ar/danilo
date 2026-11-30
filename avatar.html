@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Danilo | Avatar 3D</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:#101720;color:#f5f5ef;overflow:hidden}#stage{position:fixed;inset:0}canvas{display:block;touch-action:none}header{position:absolute;top:clamp(18px,4vw,44px);left:clamp(18px,5vw,56px);pointer-events:none}small{color:#8ebebd;letter-spacing:.19em;font-weight:700}h1{font-size:clamp(38px,7vw,84px);letter-spacing:-.07em;line-height:.95;margin:8px 0 10px}p{margin:0;color:#b1bdc8;font-size:13px}.panel{position:absolute;bottom:max(18px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(94%,600px);background:#17212ce8;border:1px solid #344453;border-radius:20px;padding:13px;backdrop-filter:blur(16px);display:grid;gap:10px}.buttons{display:flex;flex-wrap:wrap;gap:7px;justify-content:center}button{border:1px solid #435561;background:#23313d;color:white;border-radius:10px;padding:10px 13px;font:600 13px system-ui;cursor:pointer}button:hover,button.active{background:#a7d6cf;color:#11262a;border-color:#a7d6cf}button:focus-visible{outline:3px solid #fff}.hint{text-align:center;font-size:11px;color:#bdc8d1}#status{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;width:85%;pointer-events:none}#status:empty{display:none}@media(max-width:520px){header p{max-width:190px}.panel{padding:9px}button{padding:8px 11px}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head>
+<body>
+<div id="stage"></div><a href="./index.html" style="position:fixed;z-index:5;right:16px;top:16px;padding:12px 16px;background:#a7d6cf;color:#11262a;text-decoration:none;border-radius:12px;font-weight:700">Jogar Pega-pega</a><header><small>ESTÚDIO DIGITAL / 01</small><h1>Danilo<span style="color:#a7d6cf">.</span></h1><p>Retrato tridimensional estilizado</p></header>
+<div id="status" role="status">Carregando modelo 3D…</div>
+<section class="panel" aria-label="Controles do personagem"><div class="buttons"><button id="full" class="active">Corpo inteiro</button><button id="face">Rosto</button><button id="spin">Girar</button><button id="outfit">Trocar roupa</button><button id="wave">Acenar</button><button id="reset">Resetar</button></div><div class="hint">Arraste para orbitar · Role ou faça pinça para aproximar</div></section>
+<script type="module">
+import * as T from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+const status=document.querySelector('#status');
+try{
+const scene=new T.Scene();scene.background=new T.Color(0x101720);scene.fog=new T.Fog(0x101720,12,29);
+const camera=new T.PerspectiveCamera(35,innerWidth/innerHeight,.1,60);
+const renderer=new T.WebGLRenderer({antialias:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio,1.8));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;document.querySelector('#stage').append(renderer.domElement);
+const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.dampingFactor=.075;controls.minDistance=1.0;controls.maxDistance=13;controls.maxPolarAngle=Math.PI*.53;controls.minPolarAngle=.15;controls.autoRotateSpeed=1.4;controls.enablePan=false;
+scene.add(new T.HemisphereLight(0xdce9ff,0x6d5043,2.1));
+function light(c,i,x,y,z){let l=new T.DirectionalLight(c,i);l.position.set(x,y,z);scene.add(l);return l}
+const key=light(0xffe5cf,3.0,4,7,5);key.castShadow=true;key.shadow.mapSize.set(1024,1024);Object.assign(key.shadow.camera,{left:-4,right:4,top:5,bottom:-3,near:.1,far:20});key.shadow.normalBias=.025;key.target.position.y=1.6;scene.add(key.target);
+light(0x9bbcff,1.9,-4,3,3);light(0x82ded7,3,-2,5,-5);
+const mat=(c,r=.75,m=0)=>new T.MeshStandardMaterial({color:c,roughness:r,metalness:m});
+const skin=mat(0xba8667,.79),skinWarm=mat(0xb57d62),lip=mat(0x92584e),hair=mat(0x201a19,.88),hair2=mat(0x302622,.88),beard=mat(0x332723,.93),white=mat(0xe9e6dd,.89),seam=mat(0xd0cdc5,.9),pants=mat(0x303e4e,.93),shoe=mat(0x191e24,.76),sole=mat(0xaaa9a3),iris=mat(0x4c3327),pupil=mat(0x171312,.3),sclera=mat(0xe9dfd4,.5),gold=mat(0x9d7946,.35,.65),dark=mat(0x211d1a),black=mat(0x19212b);
+const model=new T.Group();scene.add(model);
+const sphere=new T.SphereGeometry(1,36,24);
+function mesh(geo,m,p,x=0,y=0,z=0){const o=new T.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;p.add(o);return o}
+function ell(p,m,x,y,z,a,b,c){const o=mesh(sphere,m,p,x,y,z);o.scale.set(a,b,c);return o}
+function tube(p,m,pts,r=.012){const curve=new T.CatmullRomCurve3(pts.map(v=>new T.Vector3(...v)));return mesh(new T.TubeGeometry(curve,Math.max(16,pts.length*6),r,8,false),m,p)}
+function limb(p,m,a,b,r1,r2){const av=new T.Vector3(...a),bv=new T.Vector3(...b),d=bv.clone().sub(av);const o=mesh(new T.CylinderGeometry(r2,r1,d.length(),28,1),m,p);o.position.copy(av.add(bv).multiplyScalar(.5));o.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),d.normalize());return o}
+function rings(p,m,rows,n=64){const v=[],idx=[];for(const [y,rx,rz,z=0] of rows){for(let j=0;j<n;j++){let a=j*2*Math.PI/n;v.push(Math.sin(a)*rx,y,Math.cos(a)*rz+z)}}for(let i=0;i<rows.length-1;i++)for(let j=0;j<n;j++){let a=i*n+j,b=i*n+(j+1)%n,c=a+n,d=b+n;idx.push(a,b,c,b,d,c)}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.setIndex(idx);g.computeVertexNormals();return mesh(g,m,p)}
+// Body: tailored T-shirt, jeans and shoes.
+const torso=rings(model,white,[[1.45,.01,.01],[1.45,.36,.21],[1.57,.38,.22],[1.78,.36,.22],[2.02,.43,.25],[2.24,.49,.25],[2.35,.42,.21],[2.43,.19,.14],[2.44,.01,.01]]);
+ell(model,pants,0,1.44,0,.37,.18,.22);
+const collar=mesh(new T.TorusGeometry(.172,.027,12,48),seam,model,0,2.409,.015);collar.rotation.x=Math.PI/2;collar.scale.y=.85;
+ell(model,skin,0,2.45,0,.15,.22,.145);
+for(const s of [-1,1]){
+const x=s*.19;limb(model,pants,[x,1.47,0],[x*1.12,.83,.015],.19,.15);ell(model,pants,x*1.12,.83,.015,.15,.18,.16);limb(model,pants,[x*1.12,.87,.015],[x*1.22,.20,0],.145,.107);
+tube(model,black,[[x+s*.158,1.36,.02],[x+s*.15,1.0,.015],[x*1.22+s*.10,.25,.02]],.008);
+ell(model,shoe,x*1.22,.145,.10,.145,.125,.255);ell(model,sole,x*1.22,.06,.105,.15,.045,.265);for(let i=0;i<4;i++)tube(model,sole,[[x*1.22-.063,.22-i*.012,.13+i*.035],[x*1.22+.063,.22-i*.012,.13+i*.035]],.008);
+}
+const arms=[];
+for(const s of [-1,1]){const a=new T.Group();a.position.set(s*.435,2.27,0);model.add(a);a.rotation.z=s*.13;const sleeve=limb(a,white,[0,.015,0],[s*.11,-.32,0],.185,.151);ell(a,white,0,-.025,0,.18,.18,.19);const cuff=limb(a,seam,[s*.10,-.29,0],[s*.12,-.33,0],.154,.154);
+limb(a,skin,[s*.12,-.31,0],[s*.14,-.58,0],.127,.105);ell(a,skin,s*.14,-.58,0,.108,.12,.105);limb(a,skin,[s*.14,-.57,0],[s*.13,-.94,.025],.102,.067);
+ell(a,skin,s*.13,-1.02,.026,.086,.132,.064);for(let j=0;j<4;j++)ell(a,skin,s*.13+(j-1.5)*.036,-1.095-(1-Math.abs(j-1.5)/2)*.018,.03,.022,.065,.026);ell(a,skin,s*.058,-1.0,.065,.029,.067,.032).rotation.z=-s*.4;arms.push({a,s,sleeve,cuff});}
+tube(model,dark,[[-.145,2.42,.115],[-.20,2.31,.24],[-.12,2.12,.254],[0,2.03,.26],[.12,2.12,.254],[.20,2.31,.24],[.145,2.42,.115]],.012);
+mesh(new T.BoxGeometry(.025,.105,.018),gold,model,0,1.99,.278);mesh(new T.BoxGeometry(.070,.024,.018),gold,model,0,2.005,.28);
+// Head: custom silhouette, layered facial geometry and sculpted hair.
+const head=new T.Group();head.position.set(0,2.76,0);model.add(head);
+const profile=[[-.32,.085,.115,.015],[-.29,.17,.17,.025],[-.22,.24,.205,.015],[-.12,.285,.234,0],[0,.29,.245,0],[.13,.285,.24,-.012],[.24,.265,.222,-.025],[.33,.20,.18,-.035],[.38,.075,.08,-.035],[.39,.001,.001,-.035]];
+rings(head,skin,profile);
+for(const s of [-1,1]){ell(head,skin,s*.292,-.015,-.012,.061,.11,.065);ell(head,skinWarm,s*.321,-.015,.019,.025,.064,.032);ell(head,skin,s*.323,-.068,.016,.028,.038,.031);
+ell(head,skin,s*.14,.004,.212,.12,.09,.052);ell(head,skinWarm,s*.119,.081,.223,.115,.045,.036).rotation.z=s*.06;
+const eye=ell(head,sclera,s*.118,.061,.247,.079,.032,.023);eye.rotation.y=s*.16;ell(head,iris,s*.118,.060,.267,.029,.029,.012);ell(head,pupil,s*.118,.060,.277,.015,.019,.006);ell(head,sclera,s*.111,.071,.282,.007,.007,.004);
+tube(head,dark,[[s*.046,.064,.25],[s*.085,.086,.267],[s*.137,.087,.267],[s*.193,.063,.23]],.009);tube(head,skinWarm,[[s*.047,.055,.25],[s*.11,.034,.266],[s*.161,.043,.255],[s*.19,.06,.23]],.007);
+tube(head,hair,[[s*.047,.139,.244],[s*.088,.154,.258],[s*.147,.151,.25],[s*.21,.126,.215]],.021);}
+ell(head,skin,0,.024,.245,.054,.10,.058);ell(head,skin,0,-.058,.289,.064,.046,.053);
+for(const s of [-1,1]){ell(head,skinWarm,s*.045,-.072,.269,.035,.025,.035);ell(head,dark,s*.035,-.089,.286,.014,.008,.010);}
+function beardSurface(){const v=[],idx=[],N=72,M=22;for(let i=0;i<=M;i++)for(let j=0;j<=N;j++){let a=-Math.PI*.78+Math.PI*1.56*j/N;const top=-.105+.125*Math.pow(Math.abs(Math.sin(a)),2.5);const y=-.305+(top+.305)*i/M;let k=0;while(k<profile.length-2&&profile[k+1][0]<y)k++;const A=profile[k],B=profile[k+1],t=(y-A[0])/(B[0]-A[0]);const rx=T.MathUtils.lerp(A[1],B[1],t)+.012,rz=T.MathUtils.lerp(A[2],B[2],t)+.013,z=T.MathUtils.lerp(A[3],B[3],t);v.push(Math.sin(a)*rx,y,Math.cos(a)*rz+z)}for(let i=0;i<M;i++)for(let j=0;j<N;j++){let a=i*(N+1)+j,b=a+1,c=a+N+1;idx.push(a,b,c,b,c+1,c)}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.setIndex(idx);g.computeVertexNormals();const m=beard.clone();m.side=T.DoubleSide;mesh(g,m,head)}
+beardSurface();
+ell(head,skin,0,-.154,.244,.078,.049,.026);tube(head,lip,[[-.067,-.151,.251],[-.03,-.157,.27],[0,-.154,.274],[.03,-.157,.27],[.067,-.151,.251]],.012);
+tube(head,dark,[[-.063,-.155,.257],[0,-.164,.278],[.063,-.155,.257]],.005);
+for(const s of [-1,1])tube(head,beard,[[s*.006,-.108,.273],[s*.037,-.117,.266],[s*.078,-.135,.25]],.023);
+ell(head,hair,0,.223,-.045,.287,.186,.247);ell(head,hair,0,.14,-.145,.28,.19,.15);
+for(const s of [-1,1]){ell(head,hair,s*.258,.13,-.045,.049,.154,.16);ell(head,beard,s*.265,-.028,.03,.035,.078,.085)}
+let seed=2026;const rand=()=>{seed=(1664525*seed+1013904223)>>>0;return seed/4294967296};
+for(let i=0;i<135;i++){const phi=rand()*Math.PI*2,theta=rand()*1.14;const x=.275*Math.sin(theta)*Math.cos(phi),y=.22+.18*Math.cos(theta),z=-.035+.225*Math.sin(theta)*Math.sin(phi);const r=.026+rand()*.036;const lock=ell(head,i%5===0?hair2:hair,x,y,z,r,r*(1.2+rand()*.65),r*.88);lock.rotation.set(rand()*.8,rand()*3,rand()*.8-.4)}
+for(let i=0;i<18;i++){const x=-.235+i*.026;const y=.278+.035*Math.cos(x*8);ell(head,i%4?hair:hair2,x,y,.154+rand()*.035,.042,.075+rand()*.025,.046).rotation.z=-.3;}
+const floor=mesh(new T.CircleGeometry(40,64),mat(0x202b36),scene,0,-.055,0);floor.rotation.x=-Math.PI/2;floor.castShadow=false;
+const plinth=mesh(new T.CylinderGeometry(1.13,1.2,.12,96),mat(0x354651,.63,.2),scene,0,-.025,0);const trim=mesh(new T.TorusGeometry(1.14,.012,8,100),mat(0x75bcb3,.35,.4),scene,0,.03,0);trim.rotation.x=Math.PI/2;
+let mode='full',target=new T.Vector3(),position=new T.Vector3(),transition=false;
+function view(m,instant=false){mode=m;const narrow=innerWidth/innerHeight<.75;target.set(0,m==='face'?2.77:1.57,0);position.set(m==='face'?.35:3.2,m==='face'?2.91:2.35,m==='face'?(narrow?2.25:1.66):(narrow?8.8:6.4));if(instant){camera.position.copy(position);controls.target.copy(target);controls.update()}else transition=true;document.querySelector('#full').classList.toggle('active',m==='full');document.querySelector('#face').classList.toggle('active',m==='face')}
+view('full',true);
+controls.addEventListener('start',()=>transition=false);
+document.querySelector('#full').onclick=()=>view('full');document.querySelector('#face').onclick=()=>view('face');
+const spin=document.querySelector('#spin');spin.onclick=()=>{controls.autoRotate=!controls.autoRotate;spin.classList.toggle('active',controls.autoRotate)};
+let outfit=0;const colors=[0xe9e6dd,0x20262c,0xe2b735],edges=[0xd0cdc5,0x333d46,0x32784b];document.querySelector('#outfit').onclick=()=>{outfit=(outfit+1)%colors.length;white.color.setHex(colors[outfit]);seam.color.setHex(edges[outfit])};
+let waveAt=-100;const clock=new T.Clock();document.querySelector('#wave').onclick=()=>{waveAt=clock.getElapsedTime()};
+document.querySelector('#reset').onclick=()=>{controls.autoRotate=false;spin.classList.remove('active');outfit=0;white.color.setHex(colors[0]);seam.color.setHex(edges[0]);waveAt=-100;view('full')};
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(devicePixelRatio,1.8));renderer.setSize(innerWidth,innerHeight)});
+status.textContent='';
+renderer.setAnimationLoop(()=>{const t=clock.getElapsedTime();if(transition){camera.position.lerp(position,.075);controls.target.lerp(target,.075);if(camera.position.distanceTo(position)<.012&&controls.target.distanceTo(target)<.012)transition=false}head.rotation.y=Math.sin(t*.7)*.025;head.rotation.x=Math.sin(t*.8)*.012;arms.forEach(({a,s})=>{a.rotation.z=s*(.13+Math.sin(t*1.3)*.014);a.rotation.x=Math.sin(t*.9+s)*.018});const elapsed=t-waveAt;if(elapsed>=0&&elapsed<3){const envelope=Math.min(1,elapsed*4,(3-elapsed)*4);arms[1].a.rotation.z=.13+envelope*(2.05+.18*Math.sin(elapsed*10));}controls.update();renderer.render(scene,camera)});
+}catch(e){console.error(e);status.textContent='Não foi possível iniciar o 3D. Confira se o navegador suporta WebGL e recarregue a página.'}
+</script>
+<script>setTimeout(()=>{const s=document.getElementById('status');if(s.textContent==='Carregando modelo 3D…')s.textContent='O modelo não carregou. Verifique a conexão com a internet e recarregue.'},15000)</script>
+</body></html>
