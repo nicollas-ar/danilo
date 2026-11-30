@@ -1,9 +1,9 @@
 <!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Pega-pega do Danilo 3D</title><style>
 *{box-sizing:border-box}body{margin:0;overflow:hidden;background:#152735;color:#f4f8fc;font:15px system-ui,sans-serif}canvas{display:block;touch-action:none}#hud{position:fixed;top:16px;left:16px;width:min(290px,70vw);background:#142435e8;border:1px solid #547083;border-radius:15px;padding:14px;pointer-events:none}.stats{display:flex;justify-content:space-between;align-items:center;gap:12px}small{color:#abc3d2;font-size:11px;letter-spacing:.1em;font-weight:bold}.number{font-size:26px;font-weight:800;font-variant-numeric:tabular-nums}.track{height:7px;background:#394e5f;border-radius:6px;overflow:hidden;margin:7px 0}.track i{height:100%;display:block;width:100%;background:#90e5b1}#msg{font-size:12px;color:#bce8f6}#pause{position:fixed;right:16px;top:16px}button,a{font:700 14px system-ui;border:0;border-radius:10px;padding:12px 17px;color:#10242b;background:#b5ead8;cursor:pointer;text-decoration:none}button:focus-visible,a:focus-visible{outline:3px solid white}#overlay{position:fixed;inset:0;display:grid;place-items:center;background:#101d2de8;padding:18px;z-index:8}#overlay[hidden]{display:none}.card{max-width:450px;text-align:center;background:#1c3345;border:1px solid #607d8d;border-radius:24px;padding:30px;box-shadow:0 20px 80px #0006}h1{font-size:clamp(31px,7vw,54px);letter-spacing:-.06em;line-height:1;margin:12px 0}p{line-height:1.5;color:#c2d6e1}a{display:inline-block;background:transparent;color:#c2d6e1}.controls{position:fixed;inset:auto 16px max(16px,env(safe-area-inset-bottom));display:none;justify-content:space-between;align-items:end;pointer-events:none}.dpad{display:grid;grid-template-columns:repeat(3,52px);grid-template-rows:repeat(2,52px);gap:4px}.controls button{pointer-events:auto;touch-action:none;padding:0;background:#234c61dd;color:white;border:1px solid #8bb2c2}#run{width:80px;height:80px;border-radius:50%}#center{position:fixed;top:50%;left:50%;width:5px;height:5px;background:#fff8;border-radius:50%;pointer-events:none}#near{position:fixed;inset:0;box-shadow:inset 0 0 85px #ecab5966;pointer-events:none;opacity:0;transition:opacity .15s} @media(pointer:coarse){.controls{display:flex}} 
 </style><script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script></head><body>
-<div id="hud"><div class="stats"><div><small>TEMPO</small><div id="time" class="number">60</div></div><div><small>RECORDE</small><div id="best" class="number">0s</div></div></div><small>FÔLEGO</small><div class="track"><i id="stamina"></i></div><div id="msg">Danilo está chegando!</div></div><div id="center"></div><div id="near"></div><button id="pause">Pausar</button>
+<div id="hud"><div class="stats"><div><small>TEMPO</small><div id="time" class="number">60</div></div><div><small>RECORDE</small><div id="best" class="number">0s</div></div></div><small>FÔLEGO</small><div class="track"><i id="stamina"></i></div><div id="msg">Danilo está chegando!</div><div id="zone" style="margin-top:7px;color:#a9e8bd;font-size:12px">Sala inicial • encontre a porta</div></div><div id="center"></div><div id="near"></div><button id="pause">Pausar</button>
 <div class="controls"><div class="dpad"><span></span><button data-key="KeyW">▲</button><span></span><button data-key="KeyA">◀</button><button data-key="KeyS">▼</button><button data-key="KeyD">▶</button></div><button id="run" data-key="ShiftLeft">CORRER</button></div>
-<div id="overlay"><div class="card"><small>DESAFIO DE PEGA-PEGA • 3D · V2</small><h1 id="title">Fuja do Danilo!</h1><p id="desc">Você tem 60 segundos para escapar do Danilo dentro da sala. Se ele encostar em você, é a vez dele de ganhar. Sem armas, só corrida!</p><p>PC: WASD e mouse. Shift para correr. Celular: setas e arraste a tela para olhar.</p><button id="start">Começar</button></div></div>
+<div id="overlay"><div class="card"><small>DESAFIO DE PEGA-PEGA • 3D · LABIRINTO</small><h1 id="title">Fuja do Danilo!</h1><p id="desc">A porta da sala leva a um labirinto. Encontre a saída verde ou sobreviva por 60 segundos sem deixar Danilo encostar em você.</p><p>PC: WASD e mouse. Shift para correr. Celular: setas e arraste a tela para olhar.</p><button id="start">Começar</button></div></div>
 <script type="module">
 import * as T from 'three';
 const $=id=>document.getElementById(id);
@@ -16,11 +16,59 @@ const mat=(c,r=.8)=>new T.MeshStandardMaterial({color:c,roughness:r});
 const floorMat=mat(0x8b9ca2),wallMat=mat(0xced8df),trimMat=mat(0x344f61),doorMat=mat(0x54778c);
 function box(m,x,y,z,w,h,d){const o=new T.Mesh(new T.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;scene.add(o);return o}
 box(floorMat,0,-.14,0,22,.25,22);box(wallMat,0,4.1,0,22,.2,22);
-for(const s of [-1,1]){box(wallMat,s*11,2,0,.25,4,22);box(wallMat,0,2,s*11,22,4,.25);box(trimMat,s*10.82,.16,0,.08,.30,22);box(trimMat,0,.16,s*10.82,22,.3,.08)}
+for(const s of [-1,1]){box(wallMat,s*11,2,0,.25,4,22);box(trimMat,s*10.82,.16,0,.08,.30,22)}
+box(wallMat,0,2,11,22,4,.25);box(trimMat,0,.16,10.82,22,.3,.08);
+for(const s of [-1,1]){box(wallMat,s*6.075,2,-11,9.85,4,.25);box(trimMat,s*6.075,.16,-10.82,9.85,.3,.08)}
+box(wallMat,0,3.24,-11,2.3,1.52,.25);
 const grid=new T.GridHelper(22,22,0xaeb9be,0xaeb9be);grid.position.y=.005;scene.add(grid);
-for(let i=-8;i<=8;i+=4){for(const s of [-1,1]){box(trimMat,s*10.78,2,i,.13,3.9,.10);box(trimMat,i,2,s*10.78,.10,3.9,.13)}}
-box(doorMat,0,1.24,-10.81,2.3,2.48,.12);box(trimMat,0,2.54,-10.72,2.6,.15,.13);
+for(let i=-8;i<=8;i+=4){for(const s of [-1,1]){box(trimMat,s*10.78,2,i,.13,3.9,.10);if(i!==0||s===1)box(trimMat,i,2,s*10.78,.10,3.9,.13)}}
+for(const sign of [-1,1])box(doorMat,sign*1.19,1.24,-10.81,.12,2.48,.16);
+box(trimMat,0,2.54,-10.72,2.6,.15,.13);
+const entryGlow=new T.MeshBasicMaterial({color:0x9ce7ca});
+box(entryGlow,0,2.69,-10.79,1.45,.09,.035);
 for(const x of [-6,0,6])for(const z of [-6,0,6]){const m=new T.MeshBasicMaterial({color:0xf6f9ff});box(m,x,3.95,z,2.7,.055,.5)}
+// Maze connected to the original classroom. Each free cell is a graph node.
+const N=15,CELL=2.8,HALF=N*CELL/2,TOP=-11,ROOM=-1,ENTRY=7;
+const dirs=[[1,0],[-1,0],[0,1],[0,-1]];
+const maze=Array.from({length:N},()=>Array(N).fill(1));
+let mazeSeed=19372;
+function mr(){mazeSeed=(Math.imul(1664525,mazeSeed)+1013904223)>>>0;return mazeSeed/4294967296}
+function carve(r,c){maze[r][c]=0;const choices=dirs.slice();for(let i=choices.length-1;i>0;i--){const j=Math.floor(mr()*(i+1));[choices[i],choices[j]]=[choices[j],choices[i]]}for(const [dr,dc] of choices){const rr=r+2*dr,cc=c+2*dc;if(rr>0&&rr<N-1&&cc>0&&cc<N-1&&maze[rr][cc]){maze[r+dr][c+dc]=0;carve(rr,cc)}}}
+carve(1,ENTRY);maze[0][ENTRY]=0;
+// A few additional connections create loops rather than forcing a single route.
+const loops=[];for(let r=1;r<N-1;r++)for(let c=1;c<N-1;c++)if(maze[r][c]&&((r%2===0&&c%2===1&&!maze[r-1][c]&&!maze[r+1][c])||(r%2===1&&c%2===0&&!maze[r][c-1]&&!maze[r][c+1])))loops.push([r,c]);
+for(let i=0;i<9&&loops.length;i++){const k=Math.floor(mr()*loops.length),[r,c]=loops.splice(k,1)[0];maze[r][c]=0}
+function center(id){if(id===ROOM)return {x:0,z:-10.35};const r=Math.floor(id/N),c=id%N;return {x:(c+.5)*CELL-HALF,z:TOP-(r+.5)*CELL}}
+function node(x,z){if(z>=TOP)return ROOM;const r=Math.floor((TOP-z)/CELL),c=Math.floor((x+HALF)/CELL);return r>=0&&r<N&&c>=0&&c<N&&!maze[r][c]?r*N+c:-2}
+function neighbors(id){if(id===ROOM)return [ENTRY];if(id<0)return [];const r=Math.floor(id/N),c=id%N,a=[];for(const [dr,dc] of dirs){const rr=r+dr,cc=c+dc;if(rr>=0&&rr<N&&cc>=0&&cc<N&&!maze[rr][cc])a.push(rr*N+cc)}if(id===ENTRY)a.push(ROOM);return a}
+function routes(from){const q=[from],prev=new Map([[from,null]]),dist=new Map([[from,0]]);for(let i=0;i<q.length;i++){const n=q[i];for(const v of neighbors(n))if(!prev.has(v)){prev.set(v,n);dist.set(v,dist.get(n)+1);q.push(v)}}return {prev,dist}}
+let exitId=ENTRY,maxDist=0;for(const [id,d] of routes(ENTRY).dist)if(id>=N&&d>maxDist){exitId=id;maxDist=d}const exit=center(exitId);
+const mazeFloor=mat(0x647780),mazeWall=mat(0x9eafb6),mazeTrim=mat(0x314d5d);
+box(mazeFloor,0,-.14,TOP-HALF,N*CELL,.25,N*CELL);box(wallMat,0,4.1,TOP-HALF,N*CELL,.2,N*CELL);
+const blocks=[];const wallCells=[];
+function solid(x,z,w,d){blocks.push({x,z,hx:w/2,hz:d/2})}
+solid(-11,0,.25,22);solid(11,0,.25,22);solid(0,11,22,.25);solid(-6.075,-11,9.85,.25);solid(6.075,-11,9.85,.25);
+for(let r=0;r<N;r++)for(let c=0;c<N;c++)if(maze[r][c]){const p=center(r*N+c);wallCells.push(p);solid(p.x,p.z,CELL,CELL)}
+const matrix=new T.Matrix4();
+function instances(material,w,h,d,points,y){const mesh=new T.InstancedMesh(new T.BoxGeometry(w,h,d),material,points.length);points.forEach((p,i)=>{matrix.makeTranslation(p.x,y,p.z);mesh.setMatrixAt(i,matrix)});mesh.instanceMatrix.needsUpdate=true;mesh.receiveShadow=true;scene.add(mesh);return mesh}
+instances(mazeWall,CELL,4,CELL,wallCells,2);
+instances(mazeTrim,CELL+.012,.23,CELL+.012,wallCells,.13);
+const lampPoints=[];for(let r=0;r<N;r++)for(let c=0;c<N;c++)if(!maze[r][c]&&(r+c)%3===0)lampPoints.push(center(r*N+c));
+instances(new T.MeshBasicMaterial({color:0xd5e7ef}),1.35,.06,.36,lampPoints,3.95);
+const goalMat=new T.MeshBasicMaterial({color:0x72efae});box(goalMat,exit.x,.025,exit.z,1.75,.045,1.75);box(goalMat,exit.x,3.75,exit.z,1.7,.16,1.7);
+const glow=new T.PointLight(0x62ff9e,4,7);glow.position.set(exit.x,2.7,exit.z);scene.add(glow);
+function sign(text,x,y,z){const cv=document.createElement('canvas');cv.width=512;cv.height=128;const g=cv.getContext('2d');g.fillStyle='#153e36';g.fillRect(0,0,512,128);g.strokeStyle='#82e9b5';g.lineWidth=8;g.strokeRect(5,5,502,118);g.font='bold 44px system-ui';g.textAlign='center';g.textBaseline='middle';g.fillStyle='#d3ffe4';g.fillText(text,256,64);const texture=new T.CanvasTexture(cv);texture.colorSpace=T.SRGBColorSpace;const sp=new T.Sprite(new T.SpriteMaterial({map:texture,depthTest:true}));sp.position.set(x,y,z);sp.scale.set(2.15,.54,1);scene.add(sp)}
+sign('LABIRINTO',0,3.05,-10.65);sign('SAÍDA',exit.x,2.9,exit.z);
+function clear(x,z,radius){if(z>TOP){if(Math.abs(x)>10.875-radius||z>10.875-radius)return false}else if(Math.abs(x)>HALF-radius||z<TOP-N*CELL+radius)return false;for(const b of blocks){const dx=Math.max(Math.abs(x-b.x)-b.hx,0),dz=Math.max(Math.abs(z-b.z)-b.hz,0);if(dx*dx+dz*dz<radius*radius)return false}return true}
+function slide(p,dx,dz,radius){if(clear(p.x+dx,p.z,radius))p.x+=dx;if(clear(p.x,p.z+dz,radius))p.z+=dz}
+function chaseTarget(p,target){const a=node(p.x,p.z),b=node(target.x,target.z);if(a===b||a===-2||b===-2)return target;
+const {prev}=routes(a);if(!prev.has(b))return target;let next=b;while(prev.get(next)!==a)next=prev.get(next);
+if(a===ROOM){if(Math.abs(p.x)>.035&&p.z>-10.4)return {x:0,z:-10.35};return center(ENTRY)}
+const here=center(a),dest=center(next);
+if(next===ROOM){if(Math.abs(p.x)>.035)return here;return dest}
+if((Math.abs(dest.x-here.x)>.1&&Math.abs(p.z-here.z)>.035)||(Math.abs(dest.z-here.z)>.1&&Math.abs(p.x-here.x)>.035))return here;
+return dest}
+function lineClear(a,b){const d=Math.hypot(b.x-a.x,b.z-a.z),n=Math.max(1,Math.ceil(d/.25));for(let i=1;i<n;i++)if(!clear(a.x+(b.x-a.x)*i/n,a.z+(b.z-a.z)*i/n,.12))return false;return true}
 // Reuse original avatar geometry in a separate scope.
 function makeDanilo(){
 const mat=(c,r=.75,m=0)=>new T.MeshStandardMaterial({color:c,roughness:r,metalness:m});
@@ -80,9 +128,9 @@ let playing=false,ended=false,started=false,time=0,stamina=100,yaw=0,pitch=0,key
 try{best=Number(localStorage.getItem('danilo-tag-best'))||0}catch{}$('best').textContent=Math.floor(best)+'s';
 const clock=new T.Clock(),forward=new T.Vector3(),right=new T.Vector3(),move=new T.Vector3(),delta=new T.Vector3();
 function reset(){time=0;stamina=100;camera.position.set(0,1.65,7);camera.rotation.set(0,0,0);yaw=pitch=0;danilo.model.position.set(0,0,-7);danilo.model.rotation.y=0;legs.forEach(l=>l.rotation.x=0);ended=false;hud(14)}
-function hud(distance){$('time').textContent=Math.max(0,Math.ceil(60-time));$('stamina').style.width=stamina+'%';$('msg').textContent=distance<2.5?'Danilo está pertinho!':distance<5?'Danilo está perto!':'Continue fugindo!';$('near').style.opacity=String(T.MathUtils.clamp((3.3-distance)/2.3,0,1))}
+function hud(distance){$('zone').textContent=camera.position.z<TOP?'Labirinto • procure a saída verde':'Sala inicial • entre pela porta';$('time').textContent=Math.max(0,Math.ceil(60-time));$('stamina').style.width=stamina+'%';$('msg').textContent=distance<2.5?'Danilo está pertinho!':distance<5?'Danilo está perto!':'Continue fugindo!';$('near').style.opacity=String(T.MathUtils.clamp((3.3-distance)/2.3,0,1))}
 function start(){if(!started||ended)reset();playing=true;started=true;keys={};$('overlay').hidden=true;if(matchMedia('(pointer:fine)').matches&&renderer.domElement.requestPointerLock){try{const p=renderer.domElement.requestPointerLock();p?.catch?.(()=>{})}catch{}}}
-function finish(win){playing=false;ended=true;keys={};if(document.pointerLockElement)document.exitPointerLock();best=Math.max(best,Math.min(60,time));try{localStorage.setItem('danilo-tag-best',String(best))}catch{}$('best').textContent=Math.floor(best)+'s';$('title').textContent=win?'Você escapou!':'Danilo te pegou!';$('desc').textContent=win?'Você conseguiu fugir por 60 segundos. Parabéns!':'Você durou '+time.toFixed(1)+' segundos. Tente bater seu recorde!';$('start').textContent='Jogar novamente';$('overlay').hidden=false}
+function finish(win,escaped=false){playing=false;ended=true;keys={};if(document.pointerLockElement)document.exitPointerLock();best=Math.max(best,Math.min(60,time));try{localStorage.setItem('danilo-tag-best',String(best))}catch{}$('best').textContent=Math.floor(best)+'s';$('title').textContent=win?'Você escapou!':'Danilo te pegou!';$('desc').textContent=win?(escaped?'Você encontrou a saída do labirinto!':'Você conseguiu fugir por 60 segundos. Parabéns!'):'Você durou '+time.toFixed(1)+' segundos. Tente bater seu recorde!';$('start').textContent='Jogar novamente';$('overlay').hidden=false}
 function pause(){if(!playing)return;playing=false;keys={};if(document.pointerLockElement)document.exitPointerLock();$('title').textContent='Pausado';$('desc').textContent='O cronômetro está parado.';$('start').textContent='Continuar';$('overlay').hidden=false}
 $('start').onclick=start;$('pause').onclick=pause;
 document.addEventListener('pointerlockchange',()=>{if(playing&&matchMedia('(pointer:fine)').matches&&!document.pointerLockElement)pause()});
@@ -96,10 +144,10 @@ for(const ev of ['pointerup','pointercancel','lostpointercapture'])renderer.domE
 for(const b of document.querySelectorAll('[data-key]')){b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);keys[b.dataset.key]=true});for(const ev of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,()=>keys[b.dataset.key]=false)}
 function tick(dt){time+=dt;camera.getWorldDirection(forward);forward.y=0;forward.normalize();right.crossVectors(forward,camera.up).normalize();move.set(0,0,0);if(keys.KeyW||keys.ArrowUp)move.add(forward);if(keys.KeyS||keys.ArrowDown)move.sub(forward);if(keys.KeyA||keys.ArrowLeft)move.sub(right);if(keys.KeyD||keys.ArrowRight)move.add(right);
 const moving=move.lengthSq()>0;const running=moving&&(keys.ShiftLeft||keys.ShiftRight)&&stamina>1;stamina=T.MathUtils.clamp(stamina+(running?-24:17)*dt,0,100);
-if(moving)camera.position.addScaledVector(move.normalize(),dt*(running?6.3:4.1));camera.position.x=T.MathUtils.clamp(camera.position.x,-10.3,10.3);camera.position.z=T.MathUtils.clamp(camera.position.z,-10.3,10.3);camera.position.y=1.65+(moving?Math.sin(time*(running?15:10))*.025:0);
-delta.copy(camera.position).sub(danilo.model.position);delta.y=0;const d=delta.length();if(d>0.01){const angle=Math.atan2(delta.x,delta.z);danilo.model.rotation.y+=Math.atan2(Math.sin(angle-danilo.model.rotation.y),Math.cos(angle-danilo.model.rotation.y))*Math.min(1,dt*10);danilo.model.position.addScaledVector(delta.normalize(),Math.min(d,dt*(2.75+time*.032)))}
+if(moving){move.normalize();const speed=dt*(running?6.3:4.1);slide(camera.position,move.x*speed,move.z*speed,.32)}camera.position.y=1.65+(moving?Math.sin(time*(running?15:10))*.025:0);
+const ep=danilo.model.position;const aim=chaseTarget(ep,camera.position);delta.set(aim.x-ep.x,0,aim.z-ep.z);const d=delta.length();if(d>.0001){const angle=Math.atan2(delta.x,delta.z);danilo.model.rotation.y+=Math.atan2(Math.sin(angle-danilo.model.rotation.y),Math.cos(angle-danilo.model.rotation.y))*Math.min(1,dt*10);const step=Math.min(d,dt*(2.75+time*.032));slide(ep,delta.x/d*step,delta.z/d*step,.42)}
 danilo.model.position.y=.026*Math.abs(Math.sin(time*10));const swing=Math.sin(time*10)*.42;legs[0].rotation.x=swing;legs[1].rotation.x=-swing;for(const {a,s} of danilo.arms){a.rotation.x=s*swing*.85;a.rotation.z=s*.13}danilo.head.rotation.x=.025*Math.sin(time*10);
-const distance=Math.hypot(camera.position.x-danilo.model.position.x,camera.position.z-danilo.model.position.z);hud(distance);if(distance<.72)finish(false);else if(time>=60)finish(true)}
+const distance=Math.hypot(camera.position.x-danilo.model.position.x,camera.position.z-danilo.model.position.z);hud(distance);if(distance<.72&&lineClear(camera.position,danilo.model.position))finish(false);else if(Math.hypot(camera.position.x-exit.x,camera.position.z-exit.z)<.65)finish(true,true);else if(time>=60)finish(true)}
 reset();renderer.setAnimationLoop(()=>{const dt=Math.min(clock.getDelta(),.05);if(playing)tick(dt);renderer.render(scene,camera)});addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 }catch(err){console.error(err);$('desc').textContent='Não foi possível iniciar o jogo. Verifique a conexão e o suporte a WebGL.';$('start').disabled=true}
 </script></body></html>
